@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="여행">
   <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" crossorigin>
   <style>
     :root {
       color-scheme: light dark;
@@ -1280,11 +1280,11 @@
     }
     .place-row {
       display: grid;
-      grid-template-columns: 26px minmax(0, 1fr);
-      gap: 8px;
-      padding: 13px 0;
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+      gap: 4px 8px;
+      padding: 11px 0;
       border-bottom: 1px solid var(--line);
-      align-items: start;
+      align-items: center;
     }
     .place-row:last-of-type { border-bottom: 0; }
     .star-btn {
@@ -1299,7 +1299,8 @@
       line-height: 1;
       display: grid;
       place-items: center;
-      margin-top: 1px;
+      align-self: start;
+      margin-top: 3px;
     }
     .star-btn:hover { background: var(--surface-subtle); color: var(--ink-soft); }
     .star-btn.on { color: var(--amber); }
@@ -1317,27 +1318,156 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      font-size: 15px;
+      gap: 5px;
+      font-size: 14.5px;
       font-weight: 650;
     }
     .place-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px 10px;
-      margin-top: 4px;
+      gap: 3px 8px;
+      margin-top: 2px;
       font-size: 12.5px;
       color: var(--mute);
     }
+    .place-act {
+      align-self: start;
+      margin-top: 2px;
+    }
     .place-foot {
-      grid-column: 2;
+      grid-column: 2 / -1;
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
       align-items: center;
-      margin-top: 6px;
+      margin-top: 2px;
+      padding-left: 4px;
     }
-    @media (max-width: 480px) { .place-foot { grid-column: 1 / -1; } }
+    @media (max-width: 480px) { .place-foot { grid-column: 1 / -1; padding-left: 34px; } }
+
+    .quick-place-form {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+      display: grid;
+      gap: 7px;
+    }
+    .qp-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .qp-top input {
+      flex: 1;
+      min-width: 0;
+      min-height: 36px;
+      border: 0;
+      padding: 0 4px;
+      font-size: 15px;
+      background: transparent;
+    }
+    .qp-top input:focus-visible { outline: none; }
+    .qp-top button[type="submit"] {
+      flex: none;
+      min-height: 34px;
+      padding: 0 14px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .qp-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+    }
+    .qp-kinds {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .qp-kinds::-webkit-scrollbar { display: none; }
+    .qp-kind {
+      flex: none;
+      min-height: 25px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--surface-subtle);
+      color: var(--mute);
+      font-size: 12px;
+      font-weight: 550;
+    }
+    .qp-kind.on {
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 650;
+    }
+    .qp-reg {
+      width: auto;
+      max-width: 112px;
+      min-height: 26px;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      border-color: var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink-soft);
+      flex: none;
+    }
+
+    details.more-fields {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      padding: 0 12px;
+    }
+    details.more-fields > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    details.more-fields > summary::-webkit-details-marker { display: none; }
+    details.more-fields > summary::after {
+      content: "+ 펼치기";
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--mute);
+    }
+    details.more-fields[open] > summary {
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    details.more-fields[open] > summary::after { content: "접기"; }
+    details.more-fields .more-body {
+      display: grid;
+      gap: 10px;
+      padding-bottom: 12px;
+    }
+    .mini-btn.on {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-weight: 650;
+    }
     .wd-opts { display: flex; gap: 5px; flex-wrap: wrap; }
     .wd-opts label {
       display: inline-grid;
@@ -1581,8 +1711,8 @@ function mergeTripObj(loc, rem) {
     if (loc[k] || rem[k]) merged[k] = mergeArr(loc[k], rem[k]);
   }
   merged.rates = { ...(older.rates || {}), ...(newer.rates || {}) };
-  merged.dayRegions = { ...(older.dayRegions || {}), ...(newer.dayRegions || {}) };
-  merged.extraRegions = [...new Set([...(older.extraRegions || []), ...(newer.extraRegions || [])])];
+  merged.dayRegions = newer.dayRegions !== undefined ? newer.dayRegions : (older.dayRegions || {});
+  merged.extraRegions = newer.extraRegions !== undefined ? newer.extraRegions : (older.extraRegions || []);
   return merged;
 }
 function merge(loc, rem) {
@@ -1654,8 +1784,10 @@ const S = {
   homeView: 'list',     // list | cal | countries | photos
   calMonth: today.slice(0, 7),
   planView: 'list',     // list | board
-  placeReg: '',         // '' | '__none__' | regionName
+  planEdit: false,      // 순서·날짜 이동 버튼 표시 토글
+  placeReg: '',         // '' (전체) | '__none__' | regionName
   placeKind: '',        // '' | 식당 | 카페 | 관광명소 | 쇼핑 | 기타
+  quickKind: '식당',    // 후보지 빠른 추가 기본 분류
   placeMust: false,
   placeUnsched: false,
   moneyView: 'date',    // date | cat
@@ -1685,23 +1817,61 @@ const metaCfg = () => {
 };
 const catsOf = t => [...new Set([...(metaCfg().cats || DEFAULT_CATS), ...active(t?.costs).map(c => c.cat).filter(Boolean)])];
 const catLabel = c => c;
-/* 시간: 시작~끝, 해외여행이면 각각 한국/현지 표시 (환산은 하지 않음) */
-const overseas = t => t?.region === '해외' || (!!t?.country && t.country !== '대한민국');
+
+const CITY_COUNTRY = [
+  [/터키|튀르키예|이스탄불|카파도키아|안탈리아|파묵칼레|이즈미르/, '튀르키예'],
+  [/일본|도쿄|오사카|교토|후쿠오카|삿포로|오키나와|나고야/, '일본'],
+  [/베트남|다낭|나트랑|푸꾸옥|하노이|호치민|호이안/, '베트남'],
+  [/태국|방콕|치앙마이|푸켓|파타야/, '태국'],
+  [/대만|타이베이|타이페이|가오슝|타이중/, '대만'],
+  [/인도네시아|발리|자카르타/, '인도네시아'],
+  [/프랑스|파리|니스/, '프랑스'],
+  [/이탈리아|로마|피렌체|베네치아|밀라노|마테라/, '이탈리아'],
+  [/스페인|바르셀로나|마드리드|세비야/, '스페인'],
+  [/영국|런던|에든버러/, '영국'],
+  [/스위스|인터라켄|취리히|루체른|그린델발트/, '스위스'],
+  [/미국|뉴욕|하와이|샌프란시스코|괌/, '미국'],
+  [/대한민국|제주|부산|강릉|경주|여수|속초|보령|대천/, '대한민국']
+];
+function inferCountry(t) {
+  if (!t) return '';
+  if (t.country) return t.country === '터키' ? '튀르키예' : t.country;
+  const hay = `${t.name || ''} ${t.cities || ''}`;
+  for (const c of Object.keys(COUNTRY_PRESETS)) if (hay.includes(c)) return c;
+  for (const [re, c] of CITY_COUNTRY) if (re.test(hay)) return c;
+  return '';
+}
+
+/* 시간: 기본은 시작 시간만 간결하게, 종료시간·한국시간 표시는 필요할 때만 펼침 */
+const overseas = t => t?.region === '해외' || (t?.region !== '국내' && !!inferCountry(t) && inferCountry(t) !== '대한민국');
 const TZL = { kst: '한국', local: '현지' };
-const timeFields = (t, pre, x) => {
-  const tz = (id, val) => overseas(t) ? `<select id="${id}" class="tz-sel" aria-label="기준 시간">${['local', 'kst'].map(k => `<option value="${k}" ${(val || 'local') === k ? 'selected' : ''}>${TZL[k]}</option>`).join('')}</select>` : '';
-  return `<div class="${overseas(t) ? 'f' : 'two'}">
-    <label>시작 시간<span class="tz-row"><input id="${pre}-time" type="time" value="${esc(x?.time || '')}">${tz(pre + '-tz', x?.tz)}</span></label>
-    <label>끝나는 시간<span class="tz-row"><input id="${pre}-endt" type="time" value="${esc(x?.endTime || '')}">${tz(pre + '-etz', x?.endTz || x?.tz)}</span></label>
-  </div>`;
+const timeFields = (t, pre, x, opts = {}) => {
+  const os = overseas(t);
+  const hasExtra = !!(x?.endTime || x?.tz === 'kst' || x?.endTz === 'kst' || opts.openExtra);
+  const tz = (id, val) => os ? `<select id="${id}" class="tz-sel" aria-label="기준 시간">${['local', 'kst'].map(k => `<option value="${k}" ${(val || 'local') === k ? 'selected' : ''}>${TZL[k]}</option>`).join('')}</select>` : '';
+  const startLabel = `<label>${opts.label || '시간 (선택)'}<input id="${pre}-time" type="time" value="${esc(x?.time || '')}"></label>`;
+  return `${opts.leftHtml ? `<div class="two">${opts.leftHtml}${startLabel}</div>` : startLabel}
+    <details class="more-fields" id="${pre}-tmore" ${hasExtra ? 'open' : ''}>
+      <summary>${os ? '종료 시간 · 한국/현지 시차 표시' : '종료 시간 지정'}</summary>
+      <div class="more-body">
+        <div class="${os ? 'two' : ''}">
+          <label>종료 시간<input id="${pre}-endt" type="time" value="${esc(x?.endTime || '')}"></label>
+          ${os ? `<div class="two">
+            <label>시작 기준${tz(pre + '-tz', x?.tz)}</label>
+            <label>종료 기준${tz(pre + '-etz', x?.endTz || x?.tz)}</label>
+          </div>` : ''}
+        </div>
+      </div>
+    </details>`;
 };
 const readTimes = pre => ({ time: $('#' + pre + '-time')?.value || '', endTime: $('#' + pre + '-endt')?.value || '', tz: $('#' + pre + '-tz')?.value || '', endTz: $('#' + pre + '-etz')?.value || '' });
-/* 일정 줄 왼쪽 시간 칸: 09:40 / ~11:50 / 한국→현지 */
+/* 일정 줄 왼쪽 시간 칸: 한국시간이 섞인 경우에만 한국/현지 배지를 표시해 일반 일정을 깔끔하게 유지 */
 const timeCell = (t, x) => {
   if (!x.time) return `<span class="t no">${x.endTime ? `~${esc(x.endTime)}` : '미정'}</span>`;
-  const os = overseas(t), a = TZL[x.tz || 'local'], b = TZL[x.endTz || x.tz || 'local'];
-  const zone = os ? (x.endTime && a !== b ? `${a}→${b}` : a) : '';
-  return `<span class="t">${esc(x.time)}${x.endTime ? `<small class="t-end">~${esc(x.endTime)}</small>` : ''}${zone ? `<small class="t-zone${x.tz === 'kst' || x.endTz === 'kst' ? ' kst' : ''}">${zone}</small>` : ''}</span>`;
+  const hasKst = overseas(t) && (x.tz === 'kst' || x.endTz === 'kst');
+  const a = TZL[x.tz || 'local'], b = TZL[x.endTz || x.tz || 'local'];
+  const zone = hasKst ? (x.endTime && a !== b ? `${a}→${b}` : a) : '';
+  return `<span class="t">${esc(x.time)}${x.endTime ? `<small class="t-end">~${esc(x.endTime)}</small>` : ''}${zone ? `<small class="t-zone kst">${zone}</small>` : ''}</span>`;
 };
 
 /* Regional & Candidate Helpers */
@@ -2047,7 +2217,8 @@ const TABS = [
 
 function paint() {
   const s = $('#sync');
-  if (s) { s.textContent = S.sync || '기기 저장됨'; s.title = S.sync; s.classList.toggle('err', S.err); }
+  const defLabel = navigator.onLine ? '기기 저장됨' : '오프라인 사용 중';
+  if (s) { s.textContent = S.sync || defLabel; s.title = S.sync || defLabel; s.classList.toggle('err', S.err); }
   const fab = $('#fab');
   if (fab) fab.hidden = !cur();
 }
@@ -2085,8 +2256,9 @@ function render() {
   const st = status(t);
   const dd = diffDays(today, t.start);
   const ddl = st === 'now' ? '여행 중' : st === 'past' ? '완료' : (dd === 0 ? 'D-Day' : dd > 0 ? `D-${dd}` : `D+${Math.abs(dd)}`);
-  const preset = presetOf(t.country || (t.name?.includes('터키') || t.name?.includes('튀르키예') ? '튀르키예' : ''));
-  const sub = [preset.flag ? `${preset.flag} ${t.country || ''}`.trim() : t.country, t.region, t.cities].filter(Boolean).join(' · ');
+  const cName = inferCountry(t);
+  const preset = presetOf(cName);
+  const sub = [preset.flag ? `${preset.flag} ${t.country || cName}`.trim() : t.country, t.region, t.cities].filter(Boolean).join(' · ');
   const pinnedFiles = active(t.files).filter(f => f.pinned);
   const coverFile = t.coverId && active(t.files).find(f => f.id === t.coverId);
 
@@ -2102,16 +2274,9 @@ function render() {
           <span>${kd(t.start)} – ${kd(t.end)}</span>
           <span class="meta-sep">·</span>
           <span>${n > 1 ? `${n - 1}박 ${n}일` : '당일치기'}</span>
-          <select class="status-select" id="trip-status-sel" aria-label="여행 상태">
-            <option value="" ${!t.manualStatus ? 'selected' : ''}>자동 (${st === 'now' ? '여행중' : st === 'plan' ? '계획중' : '완료'})</option>
-            <option value="plan" ${t.manualStatus === 'plan' ? 'selected' : ''}>여행 계획중</option>
-            <option value="now" ${t.manualStatus === 'now' ? 'selected' : ''}>여행 중</option>
-            <option value="past" ${t.manualStatus === 'past' ? 'selected' : ''}>여행 완료</option>
-          </select>
         </div>
       </div>
       <div class="band-actions">
-        <button class="ghost-btn" data-act="dayregions">동선 설정</button>
         <button class="ghost-btn" data-act="trip">편집</button>
       </div>
     </div>
@@ -2157,10 +2322,10 @@ function renderHome() {
   const done = g.past;
   const totalDays = done.reduce((s, x) => s + days(x.start, x.end).length, 0);
   const totalSpent = all.reduce((s, x) => s + active(x.costs).reduce((a, e) => a + krw(x, e), 0), 0);
-  const domCnt = all.filter(x => x.region === '국내' || x.country === '대한민국').length;
-  const ovsCnt = all.filter(x => x.region === '해외' || (x.country && x.country !== '대한민국')).length;
+  const domCnt = all.filter(x => !overseas(x)).length;
+  const ovsCnt = all.filter(x => overseas(x)).length;
   const visitedCountries = [...new Set([
-    ...all.filter(x => status(x) === 'past' && x.country).map(x => x.country),
+    ...all.filter(x => status(x) === 'past' && inferCountry(x)).map(x => inferCountry(x)),
     ...active(metaCfg().countries).filter(c => c.visited).map(c => c.name)
   ])];
   const maxTrip = [...all].map(x => [x.name, active(x.costs).reduce((a, e) => a + krw(x, e), 0)]).sort((a, b) => b[1] - a[1])[0];
@@ -2173,7 +2338,7 @@ function renderHome() {
     const bud = +x.budget || 0;
     const pct = bud ? Math.min(100, Math.round(spent / bud * 100)) : 0;
     const cover = x.coverId && active(x.files).find(f => f.id === x.coverId);
-    const preset = presetOf(x.country || (x.name?.includes('터키') || x.name?.includes('튀르키예') ? '튀르키예' : ''));
+    const preset = presetOf(inferCountry(x));
     const flag = preset.flag || (x.region === '국내' ? '🇰🇷' : IC.bag);
     const badge = st === 'now' ? `<span class="tag todo">여행 중</span>` : st === 'plan' ? `<span class="tag doing">${dd === 0 ? 'D-Day' : `D-${dd}`}</span>` : `<span class="tag done">완료</span>`;
 
@@ -2297,7 +2462,7 @@ function renderHomeCountries(visitedAuto) {
   return `<div class="panel">
     <div class="sec-head">
       <h2>방문 국가</h2>
-      <span class="sub">체크하거나 완료된 여행의 국가가 자동 합산됩니다</span>
+      <span class="sub">완료된 여행 국가가 자동 합산됩니다</span>
     </div>
     <div class="opts">
       ${names.map(name => {
@@ -2308,8 +2473,8 @@ function renderHomeCountries(visitedAuto) {
       }).join('')}
     </div>
     <form class="line" id="countryf">
-      <input id="countryin" placeholder="목록에 없는 국가 이름 추가 (예: 포르투갈)" maxlength="40">
-      <button>국가 추가</button>
+      <input id="countryin" placeholder="목록에 없는 국가 추가 (예: 포르투갈)" maxlength="40">
+      <button>추가</button>
     </form>
   </div>`;
 }
@@ -2340,7 +2505,8 @@ function overview(t, range) {
   const docs = active(t.files).filter(f => f.kind !== 'photo');
   const logs = active(t.logs);
 
-  const preset = presetOf(t.country || (t.name?.includes('터키') || t.name?.includes('튀르키예') ? '튀르키예' : ''));
+  const cName = inferCountry(t);
+  const preset = presetOf(cName);
   const info = t.info || {};
   const remainDays = range.filter(d => d >= today).length || range.length || 1;
   const dailyAvail = bud > spent ? Math.round((bud - spent) / remainDays) : 0;
@@ -2352,7 +2518,7 @@ function overview(t, range) {
         <h2>예산 · 지출</h2>
         <button class="text-btn" data-tab="money">상세 보기 ›</button>
       </div>
-      <div class="sub">${bud ? `예산 ${won(bud)} 중 ${pct}% 사용` : '예산을 설정하면 잔액과 하루 가용 금액이 계산됩니다'}</div>
+      <div class="sub">${bud ? `예산 ${won(bud)} 중 ${pct}% 사용` : '예산 미설정'}</div>
       <div class="big num" style="margin-top:6px">${won(spent)}</div>
       ${bud ? `<div class="meter${spent > bud ? ' over' : ''}"><i style="width:${pct}%"></i></div>
       <div class="budget-kpis">
@@ -2369,7 +2535,7 @@ function overview(t, range) {
       <div class="sec-head">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <h2>${range.includes(today) ? `오늘 일정 (${focusIdx + 1}일차)` : `${focusIdx >= 0 ? `${focusIdx + 1}일차 일정` : kd(focusDay)}`}</h2>
-          ${dayRegLabel(t, focusDay) ? `<span class="reg-pill">${esc(dayRegLabel(t, focusDay))}</span>` : ''}
+          ${dayRegLabel(t, focusDay) ? `<button class="reg-pill" data-dayreg="${esc(focusDay)}">${esc(dayRegLabel(t, focusDay))}</button>` : ''}
         </div>
         <button class="text-btn" data-tab="plan">전체 일정 ›</button>
       </div>
@@ -2379,10 +2545,10 @@ function overview(t, range) {
           <b>${esc(x.title)}${+x.amount > 0 ? ` <span class="tag">${won(krw(t, x))}</span>` : ''}</b>
           ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
         </span>
-      </button>`).join('') : `<p class="note">${kd(focusDay)}에 등록된 일정이 아직 없어요.</p>`}
+      </button>`).join('') : `<p class="note">${kd(focusDay)}에 등록된 일정이 없어요.</p>`}
       <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
         ${active(t.places).length ? `<button class="add" data-pickplace="${esc(focusDay)}">+ 후보지에서 고르기</button>` : ''}
-        <button class="add" data-add="${esc(focusDay)}">+ ${focusIdx >= 0 ? `${focusIdx + 1}일차` : ''} 직접 추가</button>
+        <button class="add" data-add="${esc(focusDay)}">+ 직접 추가</button>
       </div>
     </section>
 
@@ -2417,11 +2583,11 @@ function overview(t, range) {
     <!-- 현지 실용 정보 -->
     <section class="panel">
       <div class="sec-head">
-        <h2>현지 정보${t.country ? ` · ${preset.flag || ''} ${esc(t.country)}` : ''}</h2>
+        <h2>현지 정보${cName ? ` · ${preset.flag || ''} ${esc(cName)}` : ''}</h2>
         <button class="mini-btn" data-act="info">수정</button>
       </div>
       <div class="kv-grid">
-        <div class="kv-box"><small>통화 · 환율</small><b>${t.cur && t.cur !== 'KRW' ? `1 ${esc(t.cur)} = ${esc(t.rate)}원` : (preset.cur && preset.cur !== 'KRW' ? `${preset.cur} (설정 전)` : 'KRW (원화)')}</b></div>
+        <div class="kv-box"><small>통화 · 환율</small><b>${t.cur && t.cur !== 'KRW' ? `1 ${esc(t.cur)} = ${esc(t.rate)}원` : (preset.cur && preset.cur !== 'KRW' ? `1 ${preset.cur} ≈ ${preset.rate}원` : 'KRW (원화)')}</b></div>
         <div class="kv-box"><small>전압 · 플러그</small><b>${esc(info.volt || preset.volt || '미입력')}</b></div>
         <div class="kv-box"><small>비자 · 입국서류</small><b>${esc(info.visa || preset.visa || '미입력')}</b></div>
         <div class="kv-box"><small>현지 팁 · 메모</small><b>${esc(info.tip || preset.tip || '미입력')}</b></div>
@@ -2444,7 +2610,7 @@ function overview(t, range) {
         <div class="sub">${l.day ? kd(l.day) : ''}</div>
         <b>${esc(l.title || '여행 기록')}</b>
         <p>${esc(l.text.length > 140 ? l.text.slice(0, 140) + '…' : l.text)}</p>
-      </button>`).join('') : `<p class="note">아직 남긴 사진이나 일기가 없어요. 우측 하단 <b>+ 빠른 기록</b> 버튼으로 바로 남겨 보세요.</p>`}
+      </button>`).join('') : `<p class="note">남긴 사진이나 기록이 아직 없어요.</p>`}
     </section>
   </div>`;
 }
@@ -2458,16 +2624,14 @@ function plan(t, range) {
   const extra = [...new Set(items.map(i => i.day).filter(d => d && !range.includes(d)))].sort();
   const allDays = range.concat(extra);
 
-  const header = `<div class="sec-head" style="margin-bottom:16px">
-    <div>
-      <h2>일정표</h2>
-      <span class="sub">일차별 체류·이동 지역을 지정하면 해당 지역 후보지 중에서 바로 골라 담을 수 있습니다</span>
-    </div>
+  const header = `<div class="sec-head" style="margin-bottom:14px">
+    <h2>일정표</h2>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <button class="mini-btn" data-act="dayregions">일차별 지역 설정</button>
+      ${items.length ? `<button class="mini-btn${S.planEdit ? ' on' : ''}" data-act="planedit">${S.planEdit ? '편집 완료' : '순서 편집'}</button>` : ''}
+      <button class="mini-btn" data-act="dayregions">동선 설정</button>
       <div class="seg">
         <button data-pview="list" class="${S.planView === 'list' ? 'on' : ''}">타임라인</button>
-        <button data-pview="board" class="${S.planView === 'board' ? 'on' : ''}">일차 보드</button>
+        <button data-pview="board" class="${S.planView === 'board' ? 'on' : ''}">보드</button>
       </div>
     </div>
   </div>`;
@@ -2490,24 +2654,25 @@ function plan(t, range) {
           ${its.map((x, k) => {
             const linkedPlace = x.placeId ? allPlaces.find(p => p.id === x.placeId) : null;
             const closedWd = linkedPlace ? isClosedOn(linkedPlace, d) : '';
+            const hasKst = overseas(t) && (x.tz === 'kst' || x.endTz === 'kst');
             return `<div class="board-card">
               <button class="row" style="grid-template-columns:1fr;padding:0" data-item="${esc(x.id)}">
                 <span class="row-main">
-                  <b>${x.time ? `<span class="t" style="font-size:13px">${esc(x.time)}${x.endTime ? `~${esc(x.endTime)}` : ''}${overseas(t) ? ` <small class="t-zone${x.tz === 'kst' ? ' kst' : ''}" style="display:inline">${TZL[x.tz || 'local']}</small>` : ''}</span> ` : ''}${esc(x.title)}${closedWd ? ` <span class="tag todo">${closedWd}요일 휴무 주의</span>` : ''}</b>
+                  <b>${x.time ? `<span class="t" style="font-size:13px">${esc(x.time)}${x.endTime ? `~${esc(x.endTime)}` : ''}${hasKst ? ` <small class="t-zone kst" style="display:inline">${TZL[x.tz || 'local']}</small>` : ''}</span> ` : ''}${esc(x.title)}${closedWd ? ` <span class="tag todo">${closedWd}요일 휴무</span>` : ''}</b>
                   ${+x.amount > 0 ? `<p style="color:var(--ink);font-weight:600">${won(krw(t, x))} · ${esc(x.cat || '기타 비용')}</p>` : ''}
                   ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
                 </span>
               </button>
-              <div class="board-card-moves">
+              ${S.planEdit ? `<div class="board-card-moves">
                 ${idx > 0 ? `<button data-mvday="${esc(x.id)}" data-delta="-1" title="전날로 이동">‹ 전날</button>` : ''}
                 ${k > 0 ? `<button data-mvord="${esc(x.id)}" data-dir="-1" title="위로">↑</button>` : ''}
                 ${k < its.length - 1 ? `<button data-mvord="${esc(x.id)}" data-dir="1" title="아래로">↓</button>` : ''}
                 ${idx >= 0 && idx < range.length - 1 ? `<button data-mvday="${esc(x.id)}" data-delta="1" title="다음날로 이동">다음날 ›</button>` : ''}
-              </div>
+              </div>` : ''}
             </div>`;
           }).join('')}
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="add" data-pickplace="${d}">+ 후보지 선택</button>
+            <button class="add" data-pickplace="${d}">+ 후보지</button>
             <button class="add" data-add="${d}">+ 직접 추가</button>
           </div>
         </div>`;
@@ -2528,7 +2693,7 @@ function plan(t, range) {
       <div class="day-head" style="flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <h2>${idx < 0 ? '기간 밖' : `Day ${idx + 1}`} <span class="sub">${kd(d)}</span></h2>
-          <button class="reg-pill${rLabel ? '' : ' empty'}" data-dayreg="${d}" title="이 날의 체류·이동 지역 설정">${rLabel ? esc(rLabel) : '+ 지역 지정'}</button>
+          <button class="reg-pill${rLabel ? '' : ' empty'}" data-dayreg="${d}">${rLabel ? esc(rLabel) : '+ 지역 지정'}</button>
         </div>
         ${daySpent > 0 ? `<button class="text-btn day-sum" data-tab="money" title="예산 탭 보기">${won(daySpent)}</button>` : ''}
       </div>
@@ -2538,7 +2703,14 @@ function plan(t, range) {
         const closedWd = linkedPlace ? isClosedOn(linkedPlace, d) : '';
         const itemCost = linkedBook ? (+linkedBook.amount > 0 ? krw(t, linkedBook) : 0) : (+x.amount > 0 ? krw(t, x) : 0);
         const itemPhotos = files.filter(f => f.itemId === x.id || (f.id === x.fileId));
-        return `<div class="item-wrap" draggable="true" data-dragid="${esc(x.id)}" data-dragday="${d}">
+        const linksHtml = [
+          mapLink(x.addr),
+          x.addr ? `<button class="mini-btn" data-placard="${esc(x.addr)}" data-ptitle="${esc(x.title)}">크게 보기</button>` : '',
+          link(x.url),
+          x.fileId && !itemPhotos.length ? `<button class="mini-btn" data-file="${esc(x.fileId)}">${IC.doc} 바우처</button>` : ''
+        ].filter(Boolean).join('');
+
+        return `<div class="item-wrap" ${S.planEdit ? `draggable="true" data-dragid="${esc(x.id)}"` : ''} data-dragday="${d}">
           <button class="row" data-item="${esc(x.id)}">
             ${timeCell(t, x)}
             <span class="row-main">
@@ -2546,12 +2718,11 @@ function plan(t, range) {
                 ${esc(x.title)}
                 ${x.dur ? `<span class="tag">${esc(x.dur)}</span>` : ''}
                 ${linkedPlace?.region && regs.length > 1 ? `<span class="tag">${esc(linkedPlace.region)}</span>` : ''}
-                ${closedWd ? `<span class="tag todo">${closedWd}요일 정기휴무 주의</span>` : ''}
+                ${closedWd ? `<span class="tag todo">${closedWd}요일 휴무</span>` : ''}
                 ${linkedBook ? `<span class="tag ${linkedBook.status || 'todo'}">${linkedBook.status === 'done' ? '예약완료' : linkedBook.status === 'doing' ? '예약중' : '예약필요'}</span>` : ''}
                 ${itemCost > 0 ? `<span class="tag">${won(itemCost)}</span>` : ''}
               </b>
-              ${x.addr ? `<p>${esc(x.addr)}</p>` : ''}
-              ${x.memo ? `<p>${esc(x.memo)}</p>` : ''}
+              ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
             </span>
           </button>
           ${itemPhotos.length ? `<div class="thumb-strip" style="margin-left:calc(3.9em + 12px)">
@@ -2560,34 +2731,29 @@ function plan(t, range) {
               : `<button class="mini-btn" style="width:auto;height:30px;padding:0 10px" data-file="${esc(f.id)}">${IC.doc} ${esc(f.name)}</button>`
             ).join('')}
           </div>` : ''}
-          <div class="item-foot">
-            <div class="links">
-              ${mapLink(x.addr)}
-              ${x.addr ? `<button class="mini-btn" data-copy="${esc(x.addr)}" data-label="주소">복사</button><button class="mini-btn" data-placard="${esc(x.addr)}" data-ptitle="${esc(x.title)}">크게 보기</button>` : ''}
-              ${link(x.url)}
-              ${x.fileId && !itemPhotos.length ? `<button class="mini-btn" data-file="${esc(x.fileId)}">${IC.doc} 바우처</button>` : ''}
-            </div>
-            <div class="move-bar" aria-label="일정 순서 및 날짜 이동">
+          ${(linksHtml || S.planEdit) ? `<div class="item-foot">
+            <div class="links">${linksHtml}</div>
+            ${S.planEdit ? `<div class="move-bar" aria-label="일정 순서 및 날짜 이동">
               ${idx > 0 ? `<button data-mvday="${esc(x.id)}" data-delta="-1" title="전날로 이동">‹ 전날</button>` : ''}
               ${k > 0 ? `<button data-mvord="${esc(x.id)}" data-dir="-1" title="위로 이동">↑</button>` : ''}
               ${k < its.length - 1 ? `<button data-mvord="${esc(x.id)}" data-dir="1" title="아래로 이동">↓</button>` : ''}
               ${idx >= 0 && idx < range.length - 1 ? `<button data-mvday="${esc(x.id)}" data-delta="1" title="다음날로 이동">다음날 ›</button>` : ''}
               <button data-dupitem="${esc(x.id)}" title="일정 복제">복제</button>
-            </div>
-          </div>
+            </div>` : ''}
+          </div>` : ''}
         </div>`;
       }).join('')}
       ${dayPhotos.length ? `<div class="thumb-strip">${dayPhotos.map(f => `<button data-file="${esc(f.id)}"><img data-blob="${esc(f.id)}" alt=""></button>`).join('')}</div>` : ''}
-      <div style="margin-top:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div style="margin-top:8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <button class="add" style="color:var(--ink);font-weight:650" data-pickplace="${d}">+ 후보지에서 고르기${matchCnt ? ` (${regs.length ? `${regs.join('·')} ${matchCnt}` : matchCnt})` : ''}</button>
         <button class="add" data-add="${d}">+ 직접 추가</button>
-        <label class="text-btn" style="cursor:pointer;display:inline-flex;align-items:center">+ 사진 첨부<input type="file" data-up="photo" data-upday="${d}" multiple accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+        <label class="text-btn" style="cursor:pointer;display:inline-flex;align-items:center">+ 사진<input type="file" data-up="photo" data-upday="${d}" multiple accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
       </div>
     </section>`;
   }).join('');
 }
 
-/* ---------- 2.5 Regional Candidate Places Tab ---------- */
+/* ---------- 2.5 Regional Candidate Places Tab (Single-Screen + 1-Line Quick Entry) ---------- */
 function places(t, range) {
   const all = active(t.places);
   const regs = regionsOf(t);
@@ -2606,68 +2772,75 @@ function places(t, range) {
   const renderPlaceRow = p => {
     const pDays = placeDays(t, p.id, range);
     const isFx = p.cur && p.cur !== 'KRW';
+    const metaParts = [
+      !S.placeReg && !regs.length && p.region ? p.region : '',
+      p.hours ? `영업 ${p.hours}` : '',
+      p.closedDays?.length ? `${p.closedDays.join('·')} 휴무` : '',
+      +p.amount > 0 ? `예상 ${isFx ? `${(+p.amount).toLocaleString()} ${p.cur}` : won(+p.amount)}` : '',
+      p.memo || p.addr || ''
+    ].filter(Boolean);
+    const linksHtml = [
+      mapLink(p.addr),
+      p.addr ? `<button class="mini-btn" data-placard="${esc(p.addr)}" data-ptitle="${esc(p.name)}">크게 보기</button>` : '',
+      link(p.url)
+    ].filter(Boolean).join('');
+
     return `<div class="place-row">
-      <button class="star-btn${p.must ? ' on' : ''}" data-togmust="${esc(p.id)}" title="${p.must ? '꼭 갈 곳 해제' : '꼭 갈 곳으로 표시'}" aria-label="우선순위 별표">${p.must ? '★' : '☆'}</button>
+      <button class="star-btn${p.must ? ' on' : ''}" data-togmust="${esc(p.id)}" title="${p.must ? '꼭 갈 곳 해제' : '꼭 갈 곳 표시'}" aria-label="우선순위 별표">${p.must ? '★' : '☆'}</button>
       <button class="place-main" data-place="${esc(p.id)}">
         <b>
           ${esc(p.name)}
-          ${p.must ? '<span class="tag warn">꼭 갈 곳</span>' : ''}
           <span class="tag">${esc(p.kind || '식당')}</span>
           ${pDays.map(dl => `<span class="tag done">${esc(dl)}</span>`).join('')}
         </b>
-        ${(p.hours || p.closedDays?.length || +p.amount > 0) ? `<div class="place-meta">
-          ${p.hours ? `<span>영업 ${esc(p.hours)}</span>` : ''}
-          ${p.closedDays?.length ? `<span style="color:var(--coral)">${esc(p.closedDays.join('·'))}요일 휴무</span>` : ''}
-          ${+p.amount > 0 ? `<span>예상 ${isFx ? `${(+p.amount).toLocaleString()} ${esc(p.cur)} (${won(krw(t, p))})` : won(+p.amount)}</span>` : ''}
-        </div>` : ''}
-        ${p.addr || p.memo ? `<p style="margin:4px 0 0;color:var(--mute);font-size:13px;white-space:pre-wrap">${esc([p.addr, p.memo].filter(Boolean).join(' · '))}</p>` : ''}
+        ${metaParts.length ? `<div class="place-meta"><span>${esc(metaParts.join(' · '))}</span></div>` : ''}
       </button>
-      <div class="place-foot">
-        <button class="mini-btn" style="color:var(--ink);font-weight:650" data-place2plan="${esc(p.id)}">+ 일정에 넣기</button>
-        ${mapLink(p.addr)}
-        ${p.addr ? `<button class="mini-btn" data-copy="${esc(p.addr)}" data-label="주소">복사</button><button class="mini-btn" data-placard="${esc(p.addr)}" data-ptitle="${esc(p.name)}">크게 보기</button>` : ''}
-        ${link(p.url)}
-      </div>
+      <button class="mini-btn place-act" style="color:var(--ink);font-weight:650" data-place2plan="${esc(p.id)}">+ 일정</button>
+      ${linksHtml ? `<div class="place-foot">${linksHtml}</div>` : ''}
     </div>`;
   };
 
-  // 첫 화면: 지역 목록
-  if (!S.placeReg) {
-    const card = (reg, label) => {
-      const list = all.filter(p => (p.region || '') === reg);
-      const must = list.filter(p => p.must).length;
-      const stay = reg ? daysForRegion(t, reg, range) : '';
-      return `<button class="reg-card" data-preg="${esc(reg || '__none__')}">
-        <span><b>${esc(label)}</b><small>${[stay, must ? `★ ${must}` : ''].filter(Boolean).join(' · ') || '&nbsp;'}</small></span>
-        <span class="reg-count">${list.length}곳 ›</span>
-      </button>`;
-    };
-    return `<div class="sec-head" style="margin-bottom:14px">
-      <div>
-        <h2>후보지</h2>
-        <span class="sub">지역을 고르고 그 안에 식당·카페·명소를 모아 두세요</span>
-      </div>
-      <button class="primary-btn" data-act="addregion">+ 지역 추가</button>
-    </div>
-    <section class="panel">
-      ${regs.map(r => card(r, r)).join('')}
-      ${noRegCnt ? card('', '지역 미지정') : ''}
-      ${!regs.length && !noRegCnt ? `<p class="note" style="margin:0">먼저 여행할 지역(예: 오사카, 교토)을 추가해 주세요.</p>` : ''}
-    </section>`;
-  }
+  const activeReg = S.placeReg === '__none__' ? '' : S.placeReg;
+  const groupKeys = S.placeReg === '__none__'
+    ? ['']
+    : S.placeReg
+      ? [S.placeReg]
+      : regs.length
+        ? [...regs.filter(r => filtered.some(p => p.region === r)), ...(filtered.some(p => !p.region) ? [''] : [])]
+        : [''];
 
-  // 지역 안
-  const reg = S.placeReg === '__none__' ? '' : S.placeReg;
-  const stay = reg ? daysForRegion(t, reg, range) : '';
-  const inReg = all.filter(p => (p.region || '') === reg);
-  return `<div class="sec-head" style="margin-bottom:12px">
-    <div>
-      <button class="text-btn" data-preg="" style="margin-bottom:4px">‹ 지역 목록</button>
-      <h2>${reg ? esc(reg) : '지역 미지정'} <span class="sub">${inReg.length}곳${stay ? ` · ${esc(stay)}` : ''}</span></h2>
+  return `<div class="sec-head" style="margin-bottom:10px">
+    <h2>후보지 <span class="sub">${all.length}</span></h2>
+    <div style="display:flex;gap:6px">
+      ${regs.length ? `<button class="mini-btn" data-act="addregion">지역 관리</button>` : ''}
+      <button class="mini-btn" data-addplace="${esc(activeReg)}">+ 상세 등록</button>
     </div>
-    <button class="primary-btn" data-addplace="${esc(reg)}">+ 후보 추가</button>
   </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+
+  <div class="chips" style="margin-bottom:10px">
+    <button class="chip${!S.placeReg ? ' on' : ''}" data-preg="">전체 ${all.length}</button>
+    ${regs.map(r => {
+      const stay = daysForRegion(t, r, range);
+      return `<button class="chip${S.placeReg === r ? ' on' : ''}" data-preg="${esc(r)}">${esc(r)} ${all.filter(p => p.region === r).length}${stay ? ` · ${esc(stay)}` : ''}</button>`;
+    }).join('')}
+    ${noRegCnt && regs.length ? `<button class="chip${S.placeReg === '__none__' ? ' on' : ''}" data-preg="__none__">미지정 ${noRegCnt}</button>` : ''}
+    <button class="chip" data-act="addregion">+ 지역</button>
+  </div>
+
+  <form class="quick-place-form" id="qpf">
+    <div class="qp-top">
+      <input id="qp-name" maxlength="100" placeholder="${activeReg ? `${esc(activeReg)} 식당 · 카페 · 명소 이름` : '식당 · 카페 · 명소 이름'}" aria-label="후보지 이름">
+      <button type="submit">추가</button>
+    </div>
+    <div class="qp-sub">
+      <div class="qp-kinds" role="radiogroup" aria-label="분류 선택">
+        ${PLACE_KINDS.map(k => `<button type="button" class="qp-kind${S.quickKind === k ? ' on' : ''}" data-qpkind="${esc(k)}">${esc(k)}</button>`).join('')}
+      </div>
+      ${!S.placeReg && regs.length ? `<select class="qp-reg" id="qp-reg" aria-label="지역">${regs.map((r, i) => `<option value="${esc(r)}" ${i === 0 ? 'selected' : ''}>${esc(r)}</option>`).join('')}<option value="">미지정</option></select>` : ''}
+    </div>
+  </form>
+
+  ${all.length ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
     <div class="seg" style="overflow-x:auto;max-width:100%">
       <button data-pkind="" class="${!S.placeKind ? 'on' : ''}">전체</button>
       ${PLACE_KINDS.map(k => `<button data-pkind="${esc(k)}" class="${S.placeKind === k ? 'on' : ''}">${esc(k)}</button>`).join('')}
@@ -2676,10 +2849,26 @@ function places(t, range) {
       <button class="chip${S.placeMust ? ' on' : ''}" style="min-height:28px;font-size:12px" data-pmust="1">★ 꼭 갈 곳</button>
       <button class="chip${S.placeUnsched ? ' on' : ''}" style="min-height:28px;font-size:12px" data-punsched="1">미배정만</button>
     </div>
-  </div>
-  <section class="panel">
-    ${filtered.length ? filtered.map(renderPlaceRow).join('') : `<p class="note" style="margin:0">${inReg.length ? '선택한 조건에 맞는 후보지가 없어요.' : '이 지역에 저장한 후보지가 없어요. 유튜브나 블로그에서 찾은 곳을 모아 두세요.'}</p>`}
-  </section>`;
+  </div>` : ''}
+
+  ${!all.length ? `<section class="panel"><p class="note" style="margin:0">가고 싶은 식당·카페·명소를 위 입력창에 가볍게 모아 두세요. 카드를 누르면 영업시간·휴무일·지도·예상비용을 덧붙일 수 있어요.</p></section>`
+    : !filtered.length ? `<section class="panel"><p class="note" style="margin:0">선택한 조건에 맞는 후보지가 없어요.</p></section>`
+    : (!S.placeReg && !regs.length)
+      ? `<section class="panel">${filtered.map(renderPlaceRow).join('')}</section>`
+      : groupKeys.map(reg => {
+          const list = filtered.filter(p => (p.region || '') === reg);
+          if (!list.length) return '';
+          const stay = reg ? daysForRegion(t, reg, range) : '';
+          return `<section class="panel">
+            ${(!S.placeReg || stay || reg) ? `<div class="sec-head" style="margin-bottom:4px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h2>${reg ? esc(reg) : '지역 미지정'} <span class="sub">${list.length}</span></h2>
+                ${reg ? (stay ? `<button class="reg-pill" data-act="dayregions">${esc(stay)}</button>` : `<button class="reg-pill empty" data-act="dayregions">+ 일차 연동</button>`) : ''}
+              </div>
+            </div>` : ''}
+            ${list.map(renderPlaceRow).join('')}
+          </section>`;
+        }).join('')}`;
 }
 
 /* ---------- 3. Budget & Multi-Currency Expenses Tab ---------- */
@@ -2998,8 +3187,9 @@ function dayOpts(t, curDay, pre) {
 }
 
 function curOptionsHtml(t, selectedCur) {
-  const codes = [...new Set(['KRW', t.cur, ...Object.keys(t.rates || {}), 'JPY', 'USD', 'EUR', 'VND', 'THB', 'TWD', 'IDR', 'CNY', 'GBP', 'CHF', 'TRY'].filter(Boolean))];
-  const target = selectedCur || (t.cur && t.cur !== 'KRW' ? t.cur : 'KRW');
+  const infCur = presetOf(inferCountry(t)).cur;
+  const codes = [...new Set(['KRW', t.cur, infCur, ...Object.keys(t.rates || {}), 'JPY', 'USD', 'EUR', 'VND', 'THB', 'TWD', 'IDR', 'CNY', 'GBP', 'CHF', 'TRY'].filter(Boolean))];
+  const target = selectedCur || (t.cur && t.cur !== 'KRW' ? t.cur : infCur && infCur !== 'KRW' ? infCur : 'KRW');
   return codes.map(c => `<option value="${esc(c)}" ${c === target ? 'selected' : ''}>${c === 'KRW' ? 'KRW (원)' : esc(c)}</option>`).join('');
 }
 
@@ -3029,31 +3219,39 @@ function dropSub(t, key, obj, afterFn) {
 /* 1. Trip Create / Edit */
 function openTrip(t, prefill = {}) {
   const countryNames = ['', ...Object.keys(COUNTRY_PRESETS)];
-  const curCountry = t?.country ?? prefill.country ?? '';
+  const curCountry = t ? (t.country || inferCountry(t)) : (prefill.country || '');
   const extraCountries = curCountry && !countryNames.includes(curCountry) ? [curCountry] : [];
+  const hasMore = !!(t?.budget || t?.manualStatus || t?.purpose?.length);
+  const autoSt = t ? (today < t.start ? '계획중' : today <= t.end ? '여행중' : '완료') : '계획중';
 
   openDlg(`<h3>${t ? '여행 정보 수정' : '새 여행 만들기'}</h3>
-    <label>여행 이름 · 목적지<input id="f-name" required maxlength="50" value="${esc(t?.name || prefill.name || '')}" placeholder="예: 겨울 튀르키예 여행"></label>
+    <label>여행 이름<input id="f-name" required maxlength="50" value="${esc(t?.name || prefill.name || '')}" placeholder="예: 겨울 튀르키예 여행"></label>
     <div class="two">
       <label>출발일<input id="f-start" type="date" required value="${esc(t?.start || today)}"></label>
       <label>도착일<input id="f-end" type="date" required value="${esc(t?.end || today)}"></label>
     </div>
-    ${t ? `<label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="f-shift" type="checkbox" checked style="width:18px;height:18px">출발일 변경 시 기존 일정·예약·지출 날짜도 함께 이동</label>` : ''}
+    ${t ? `<label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="f-shift" type="checkbox" checked style="width:18px;height:18px">출발일 변경 시 일정·예약·지출 날짜도 함께 이동</label>` : ''}
     <div class="two">
-      <label>국가 (환율·전압 자동입력)${sel('f-country', [...countryNames, ...extraCountries].map(c => [c, c ? `${presetOf(c).flag || ''} ${c}`.trim() : '직접 입력 / 선택 안 함']), curCountry)}</label>
-      <label>해외 / 국내${sel('f-region', ['', '해외', '국내'], t?.region || (curCountry === '대한민국' ? '국내' : curCountry ? '해외' : ''))}</label>
+      <label>국가${sel('f-country', [...countryNames, ...extraCountries].map(c => [c, c ? `${presetOf(c).flag || ''} ${c}`.trim() : '선택 안 함']), curCountry)}</label>
+      <label>방문 도시 · 지역<input id="f-cities" maxlength="60" value="${esc(t?.cities || '')}" placeholder="예: 이스탄불, 카파도키아"></label>
     </div>
-    <div class="two">
-      <label>도시 · 세부 지역<input id="f-cities" maxlength="60" value="${esc(t?.cities || '')}" placeholder="예: 이스탄불, 카파도키아"></label>
-      <label>여행 예산 (원화, 선택)<input id="f-budget" inputmode="numeric" value="${esc(t?.budget || '')}" placeholder="예: 2000000"></label>
-    </div>
-    <label>여행 목적<div class="opts">${PURP.map(p => `<label><input type="checkbox" name="purp" value="${p}" ${(t?.purpose || []).includes(p) ? 'checked' : ''}>${p}</label>`).join('')}</div></label>`,
+    <details class="more-fields" ${hasMore ? 'open' : ''}>
+      <summary>예산 · 상태 · 태그 설정</summary>
+      <div class="more-body">
+        <div class="two">
+          <label>여행 예산 (원화)<input id="f-budget" inputmode="numeric" value="${esc(t?.budget || '')}" placeholder="예: 2500000"></label>
+          <label>여행 상태${sel('f-status', [['', `자동 (${autoSt})`], ['plan', '여행 계획중'], ['now', '여행 중'], ['past', '여행 완료']], t?.manualStatus || '')}</label>
+        </div>
+        <label>해외 / 국내 구분${sel('f-region', [['', '국가 기준 자동'], ['해외', '해외'], ['국내', '국내']], t?.region || '')}</label>
+        <label>여행 태그<div class="opts">${PURP.map(p => `<label><input type="checkbox" name="purp" value="${p}" ${(t?.purpose || []).includes(p) ? 'checked' : ''}>${p}</label>`).join('')}</div></label>
+      </div>
+    </details>`,
   () => {
     const name = v('f-name'), start = v('f-start'), end = v('f-end');
     if (!name || !start || !end) return '여행 이름과 날짜를 채워 주세요.';
     if (end < start) return '도착일이 출발일보다 빨라요.';
     const country = $('#f-country').value;
-    const preset = COUNTRY_PRESETS[country];
+    const preset = presetOf(country || inferCountry({ name, cities: v('f-cities') }));
     let x = t;
     const oldStart = t?.start;
     if (!x) {
@@ -3081,14 +3279,17 @@ function openTrip(t, prefill = {}) {
       }
     }
     const bud = num('f-budget');
+    const effCountry = country || x.country || '';
     Object.assign(x, {
-      name, start, end, country,
-      region: $('#f-region').value || (country === '대한민국' ? '국내' : country ? '해외' : ''),
+      name, start, end,
+      country: effCountry,
+      manualStatus: $('#f-status').value,
+      region: $('#f-region').value || (effCountry === '대한민국' ? '국내' : effCountry ? '해외' : ''),
       cities: v('f-cities'),
       purpose: [...df.querySelectorAll('[name=purp]:checked')].map(i => i.value)
     });
-    if (bud >= 0) x.budget = bud;
-    if (preset && (!x.cur || !t)) {
+    if (bud >= 0) x.budget = bud; else if (!v('f-budget')) x.budget = 0;
+    if (preset.cur && (!x.cur || !t || country !== t?.country)) {
       x.cur = preset.cur;
       x.rate = preset.rate;
       x.rates = { ...(x.rates || {}), [preset.cur]: preset.rate };
@@ -3107,12 +3308,6 @@ function openTrip(t, prefill = {}) {
     touch(t);
     toast('여행이 삭제되었어요');
   }));
-
-  const cSel = $('#f-country'), rSel = $('#f-region');
-  cSel?.addEventListener('change', () => {
-    if (!cSel.value) return;
-    rSel.value = cSel.value === '대한민국' ? '국내' : '해외';
-  });
 }
 
 /* 2. Schedule Item Create / Edit */
@@ -3121,22 +3316,24 @@ function openItem(t, day, it) {
   if (linkedBook) { openBook(t, linkedBook); return; }
 
   const cats = catsOf(t);
+  const hasMore = !!(+it?.amount > 0 || it?.addr || it?.url);
   openDlg(`<h3>${it ? '일정 수정' : '일정 추가'}</h3>
     <label>장소 · 할 일<input id="i-title" required maxlength="80" value="${esc(it?.title || '')}" placeholder="예: 카파도키아 벌룬 투어"></label>
-    <label>날짜<select id="i-day">${dayOpts(t, it?.day || day)}</select></label>
-    ${timeFields(t, 'i', it)}
-    <label>링크 (선택)<input id="i-url" type="url" value="${esc(it?.url || '')}" placeholder="https://"></label>
-    <label>주소 · 검색어 (구글맵 & 택시 크게보기 연동)<input id="i-addr" maxlength="120" value="${esc(it?.addr || '')}" placeholder="현지 주소나 장소명"></label>
-    <div class="sub-box">
-      <div class="sub-box-title"><span>비용 자동 연동 (입력 시 예산 탭에 합산)</span></div>
-      <div class="three">
-        <label>금액<input id="i-amt" inputmode="decimal" value="${esc(it?.amount || '')}" placeholder="0"></label>
-        <label>통화<select id="i-cur">${curOptionsHtml(t, it?.cur || 'KRW')}</select></label>
-        <label>카테고리${sel('i-cat', cats, it?.cat || '관광')}</label>
+    ${timeFields(t, 'i', it, { leftHtml: `<label>날짜<select id="i-day">${dayOpts(t, it?.day || day)}</select></label>` })}
+    <label>메모 (선택)<textarea id="i-memo" rows="2" maxlength="500" placeholder="팁, 메뉴, 운영시간…">${esc(it?.memo || '')}</textarea></label>
+    <details class="more-fields" ${hasMore ? 'open' : ''}>
+      <summary>비용 · 주소/지도 · 링크 · 첨부파일</summary>
+      <div class="more-body">
+        <div class="three">
+          <label>비용 (예산 연동)<input id="i-amt" inputmode="decimal" value="${esc(it?.amount || '')}" placeholder="0"></label>
+          <label>통화<select id="i-cur">${curOptionsHtml(t, it?.cur)}</select></label>
+          <label>분류${sel('i-cat', cats, it?.cat || '관광')}</label>
+        </div>
+        <label>주소 · 지도 검색어<input id="i-addr" maxlength="120" value="${esc(it?.addr || '')}" placeholder="현지 주소 또는 장소명"></label>
+        <label>참고 링크<input id="i-url" type="url" value="${esc(it?.url || '')}" placeholder="https://"></label>
+        <label>사진 · 바우처 첨부<input id="i-files" type="file" multiple accept="image/*,application/pdf,.pdf"></label>
       </div>
-    </div>
-    <label>메모 · 후기<textarea id="i-memo" rows="2" maxlength="500" placeholder="팁, 메뉴, 운영시간…">${esc(it?.memo || '')}</textarea></label>
-    <label>사진 · 바우처 첨부 (선택)<input id="i-files" type="file" multiple accept="image/*,application/pdf,.pdf"></label>`,
+    </details>`,
   async () => {
     const title = v('i-title');
     if (!title) return '무엇을 할지 적어 주세요.';
@@ -3175,16 +3372,13 @@ function openPlace(t, p, defaultReg = '') {
   const regs = regionsOf(t);
   const cats = catsOf(t);
   const initReg = p ? (p.region || '') : (defaultReg || (S.placeReg && S.placeReg !== '__none__' ? S.placeReg : regs[0] || ''));
-  const initKind = p?.kind || '식당';
+  const initKind = p?.kind || S.quickKind || '식당';
   const initCat = p?.cat || PLACE_TO_CAT[initKind] || '음식';
   const closed = p?.closedDays || [];
+  const hasMore = !!(p?.hours || closed.length || p?.addr || p?.url || +p?.amount > 0);
 
-  openDlg(`<h3>${p ? '후보지 수정' : '후보지 추가'}</h3>
-    <label>식당 · 명소 이름<input id="pl-name" required maxlength="80" value="${esc(p?.name || '')}" placeholder="예: 세븐힐즈 레스토랑 / 아야 소피아"></label>
-    <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)">
-      <input id="pl-must" type="checkbox" ${p?.must ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--ink)">
-      <span>★ 꼭 갈 곳으로 표시 (우선순위 상단 노출)</span>
-    </label>
+  openDlg(`<h3>${p ? '후보지 수정' : '후보지 상세 등록'}</h3>
+    <label>식당 · 명소 이름<input id="pl-name" required maxlength="80" value="${esc(p?.name || '')}" placeholder="예: 세븐힐즈 레스토랑"></label>
     <div class="two">
       <label>지역 · 도시
         <input id="pl-reg" list="pl-reg-dl" maxlength="40" value="${esc(initReg)}" placeholder="예: 이스탄불">
@@ -3193,26 +3387,30 @@ function openPlace(t, p, defaultReg = '') {
       <label>분류${sel('pl-kind', PLACE_KINDS, initKind)}</label>
     </div>
     ${regs.length ? `<div class="chips" style="margin:-4px 0 0">${regs.map(r => `<button type="button" class="chip" style="min-height:26px;font-size:12px" data-fillreg="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
-    <div class="two">
-      <label>영업시간 (선택)<input id="pl-hours" maxlength="60" value="${esc(p?.hours || '')}" placeholder="예: 09:00 - 22:00"></label>
-      <div>
-        <div style="font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:5px">정기휴무 요일 (복수 선택)</div>
-        <div class="wd-opts">
-          ${[...'일월화수목금토'].map(w => `<label><input type="checkbox" name="plclosed" value="${w}" ${closed.includes(w) ? 'checked' : ''}>${w}</label>`).join('')}
+    <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)">
+      <input id="pl-must" type="checkbox" ${p?.must ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--ink)">
+      <span>★ 꼭 갈 곳으로 표시</span>
+    </label>
+    <label>메모 (선택)<textarea id="pl-memo" rows="2" maxlength="500" placeholder="대표 메뉴, 팁, 분위기…">${esc(p?.memo || '')}</textarea></label>
+    <details class="more-fields" ${hasMore ? 'open' : ''}>
+      <summary>영업시간 · 정기휴무 · 지도 · 예상비용</summary>
+      <div class="more-body">
+        <label>영업시간<input id="pl-hours" maxlength="60" value="${esc(p?.hours || '')}" placeholder="예: 09:00 - 22:00"></label>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:5px">정기휴무 요일</div>
+          <div class="wd-opts">
+            ${[...'일월화수목금토'].map(w => `<label><input type="checkbox" name="plclosed" value="${w}" ${closed.includes(w) ? 'checked' : ''}>${w}</label>`).join('')}
+          </div>
+        </div>
+        <label>주소 · 구글맵 검색어<input id="pl-addr" maxlength="120" value="${esc(p?.addr || '')}" placeholder="현지 주소 또는 장소명"></label>
+        <label>참고 링크<input id="pl-url" type="url" value="${esc(p?.url || '')}" placeholder="https://"></label>
+        <div class="three">
+          <label>예상 비용<input id="pl-amt" inputmode="decimal" value="${esc(p?.amount || '')}" placeholder="0"></label>
+          <label>통화<select id="pl-cur">${curOptionsHtml(t, p?.cur)}</select></label>
+          <label>지출 분류${sel('pl-cat', cats, initCat)}</label>
         </div>
       </div>
-    </div>
-    <label>구글맵 주소 · 장소 검색어<input id="pl-addr" maxlength="120" value="${esc(p?.addr || '')}" placeholder="현지 주소 또는 구글맵 검색어"></label>
-    <label>참고 링크 (구글맵 · 블로그 · 유튜브 등)<input id="pl-url" type="url" value="${esc(p?.url || '')}" placeholder="https://"></label>
-    <div class="sub-box">
-      <div class="sub-box-title"><span>예상 비용 (일정표에 넣을 때 예산에 자동 합산)</span></div>
-      <div class="three">
-        <label>금액<input id="pl-amt" inputmode="decimal" value="${esc(p?.amount || '')}" placeholder="0"></label>
-        <label>통화<select id="pl-cur">${curOptionsHtml(t, p?.cur)}</select></label>
-        <label>지출 분류${sel('pl-cat', cats, initCat)}</label>
-      </div>
-    </div>
-    <label>메모 (대표 메뉴 · 팁 · 입장료 등)<textarea id="pl-memo" rows="2" maxlength="500" placeholder="예: 루프탑 전망 최고, 카이막+차이 추천">${esc(p?.memo || '')}</textarea></label>`,
+    </details>`,
   () => {
     const name = v('pl-name');
     if (!name) return '장소 이름을 적어 주세요.';
@@ -3253,15 +3451,143 @@ function openPlace(t, p, defaultReg = '') {
 }
 
 function openAddRegion(t) {
-  openDlg(`<h3>지역 추가</h3>
-    <label>지역 · 도시<input id="ar-name" required maxlength="60" placeholder="예: 오사카, 교토 (쉼표로 여러 곳)"></label>`,
-  () => {
-    const add = parseCities(v('ar-name'));
-    if (!add.length) return '지역 이름을 적어 주세요.';
-    t.extraRegions = [...new Set([...(t.extraRegions || []), ...add])];
-    S.placeReg = add.length === 1 ? add[0] : '';
+  let pool = [...regionsOf(t)];
+  const removed = new Set();
+
+  const paintRegs = () => {
+    const box = $('#ar-body');
+    if (!box) return;
+    box.innerHTML = `
+      <div style="display:flex;gap:6px">
+        <input id="ar-name" maxlength="60" placeholder="지역 추가 (예: 이스탄불, 카파도키아)">
+        <button type="button" class="mini-btn on" id="ar-add" style="min-height:42px;padding:0 14px;flex:none">추가</button>
+      </div>
+      ${pool.length ? `<div>
+        ${pool.map(r => {
+          const pCnt = active(t.places).filter(p => p.region === r).length;
+          return `<div class="chk" style="min-height:38px">
+            <span style="flex:1;font-weight:600">${esc(r)} <small class="sub">· 후보지 ${pCnt}곳</small></span>
+            <button type="button" class="x" data-delreg="${esc(r)}" aria-label="지역 삭제">✕</button>
+          </div>`;
+        }).join('')}
+      </div>` : '<p class="note" style="margin:0">방문할 도시나 지역을 추가해 두면 일차별 동선과 후보지를 지역별로 묶어 볼 수 있어요.</p>'}`;
+
+    const addFn = () => {
+      const add = parseCities(v('ar-name'));
+      if (!add.length) return;
+      for (const r of add) {
+        removed.delete(r);
+        if (!pool.includes(r)) pool.push(r);
+      }
+      paintRegs();
+      $('#ar-name')?.focus();
+    };
+    $('#ar-add')?.addEventListener('click', addFn);
+    $('#ar-name')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFn(); } });
+    box.querySelectorAll('[data-delreg]').forEach(btn => {
+      btn.onclick = () => {
+        const r = btn.dataset.delreg;
+        pool = pool.filter(x => x !== r);
+        removed.add(r);
+        paintRegs();
+      };
+    });
+  };
+
+  openDlg(`<h3>지역 관리</h3><div id="ar-body" class="f"></div>`, () => {
+    for (const r of parseCities(v('ar-name'))) {
+      removed.delete(r);
+      if (!pool.includes(r)) pool.push(r);
+    }
+    if (removed.size) {
+      t.cities = parseCities(t.cities).filter(c => !removed.has(c)).join(', ');
+      if (t.dayRegions) {
+        for (const d of Object.keys(t.dayRegions)) {
+          t.dayRegions[d] = (t.dayRegions[d] || []).filter(c => !removed.has(c));
+          if (!t.dayRegions[d].length) delete t.dayRegions[d];
+        }
+      }
+      for (const p of active(t.places)) {
+        if (removed.has(p.region)) { p.region = ''; p.updated = Date.now(); }
+      }
+      if (removed.has(S.placeReg)) S.placeReg = '';
+    }
+    t.extraRegions = pool;
     touch(t);
+    toast('지역 목록이 저장되었어요');
   });
+
+  paintRegs();
+  setTimeout(() => $('#ar-name')?.focus(), 40);
+}
+
+/* 일차 헤더의 지역 알약을 눌렀을 때 열리는 가벼운 단일 일차 지역 지정 시트 */
+function openSingleDayRegion(t, day) {
+  const range = days(t.start, t.end);
+  const idx = range.indexOf(day);
+  let pool = [...regionsOf(t)];
+  const curRegs = dayRegs(t, day);
+  const prevDay = range.slice(0, Math.max(0, idx)).reverse().find(d => dayRegs(t, d).length);
+  let selRegs = curRegs.length ? [...curRegs] : (prevDay ? dayRegs(t, prevDay).slice(-1) : []);
+  let endIdx = idx;
+
+  const paintSDR = () => {
+    const box = $('#sdr-body');
+    if (!box) return;
+    box.innerHTML = `
+      ${pool.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${pool.map(r => {
+          const ord = selRegs.indexOf(r);
+          return `<button type="button" class="reg-toggle${ord >= 0 ? ' on' : ''}" style="min-height:34px;padding:0 13px;font-size:13.5px" data-sdr="${esc(r)}">${ord >= 0 && selRegs.length > 1 ? `${ord + 1}. ` : ''}${esc(r)}</button>`;
+        }).join('')}
+      </div>` : ''}
+      <div style="display:flex;gap:6px">
+        <input id="sdr-new" maxlength="40" placeholder="새 지역 추가 (예: 이스탄불)">
+        <button type="button" class="mini-btn" id="sdr-add" style="min-height:40px;padding:0 12px;flex:none">+ 추가</button>
+      </div>
+      <div class="sub">${selRegs.length ? `선택됨: <b>${esc(selRegs.join(' → '))}</b> (이동일은 순서대로 2개 이상 선택)` : '이 날 머무는 지역을 선택해 주세요'}</div>
+      ${idx >= 0 && idx < range.length - 1 ? `<label>연박 연속 적용<select id="sdr-until">
+        ${range.slice(idx).map((d, k) => `<option value="${idx + k}" ${idx + k === endIdx ? 'selected' : ''}>${k === 0 ? `${idx + 1}일차 하루만` : `${idx + 1}~${idx + k + 1}일차까지 (${k + 1}일간)`}</option>`).join('')}
+      </select></label>` : ''}`;
+
+    const addFn = () => {
+      const add = parseCities(v('sdr-new'));
+      if (!add.length) return;
+      for (const r of add) {
+        if (!pool.includes(r)) pool.push(r);
+        if (!selRegs.includes(r)) selRegs.push(r);
+      }
+      paintSDR();
+    };
+    $('#sdr-add')?.addEventListener('click', addFn);
+    $('#sdr-new')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFn(); } });
+    $('#sdr-until')?.addEventListener('change', e => { endIdx = +e.target.value; });
+    box.querySelectorAll('[data-sdr]').forEach(btn => {
+      btn.onclick = () => {
+        const r = btn.dataset.sdr, i = selRegs.indexOf(r);
+        if (i >= 0) selRegs.splice(i, 1); else selRegs.push(r);
+        paintSDR();
+      };
+    });
+  };
+
+  openDlg(`<h3>${idx >= 0 ? `${idx + 1}일차` : kd(day)} 지역 지정</h3><div id="sdr-body" class="f"></div>`, () => {
+    for (const r of parseCities(v('sdr-new'))) {
+      if (!pool.includes(r)) pool.push(r);
+      if (!selRegs.includes(r)) selRegs.push(r);
+    }
+    t.extraRegions = [...new Set([...(t.extraRegions || []), ...pool])];
+    t.dayRegions = { ...(t.dayRegions || {}) };
+    const targets = idx >= 0 ? range.slice(idx, endIdx + 1) : [day];
+    for (const d of targets) {
+      if (selRegs.length) t.dayRegions[d] = [...selRegs];
+      else delete t.dayRegions[d];
+    }
+    touch(t);
+    toast(selRegs.length ? `${targets.length > 1 ? `${idx + 1}~${endIdx + 1}일차` : `${idx >= 0 ? `${idx + 1}일차` : '이 날'}`} 지역이 설정되었어요` : '지역 지정을 해제했어요');
+  });
+
+  paintSDR();
 }
 
 function openDayRegions(t, focusDay = '') {
@@ -3274,19 +3600,11 @@ function openDayRegions(t, focusDay = '') {
     const body = $('#dr-body');
     if (!body) return;
     body.innerHTML = `
-      <div class="sub-box">
-        <div class="sub-box-title"><span>1. 여행할 도시 · 지역 목록</span></div>
-        <div style="display:flex;gap:6px">
-          <input id="dr-new" maxlength="30" placeholder="지역 추가 (예: 이스탄불, 카파도키아, 안탈리아)">
-          <button type="button" class="mini-btn" id="dr-add" style="min-height:38px;padding:0 12px;flex:none">+ 추가</button>
-        </div>
-        ${regPool.length ? `<div class="opts">${regPool.map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>` : '<p class="note" style="margin:0">먼저 위 입력칸에 방문할 도시·지역을 추가해 주세요. (쉼표로 여러 곳 동시 입력 가능)</p>'}
+      <div style="display:flex;gap:6px">
+        <input id="dr-new" maxlength="50" placeholder="도시·지역 추가 (예: 이스탄불, 카파도키아)">
+        <button type="button" class="mini-btn on" id="dr-add" style="min-height:40px;padding:0 12px;flex:none">+ 추가</button>
       </div>
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
-          <span style="font-size:13px;font-weight:650">2. 일차별 체류 · 이동 지역</span>
-          <span class="sub" style="font-size:11.5px">이동일은 2개 이상 순서대로 선택 (예: 이스탄불 → 카파도키아)</span>
-        </div>
         ${range.map((d, i) => {
           const selRegs = draft[d] || [];
           return `<div class="dayreg-row" id="dr-row-${d}">
@@ -3300,6 +3618,7 @@ function openDayRegions(t, focusDay = '') {
                 const ord = selRegs.indexOf(r);
                 return `<button type="button" class="reg-toggle${ord >= 0 ? ' on' : ''}" data-drday="${d}" data-drreg="${esc(r)}">${ord >= 0 && selRegs.length > 1 ? `${ord + 1}. ` : ''}${esc(r)}</button>`;
               }).join('') : '<span class="sub">위에서 지역을 먼저 추가해 주세요</span>'}
+              ${selRegs.length && i < range.length - 1 ? `<button type="button" class="mini-btn" style="min-height:25px;font-size:11px;padding:0 7px" data-drcopy="${i}" title="다음 날에도 같은 지역 적용">↓ 다음날</button>` : ''}
               ${selRegs.length ? `<button type="button" class="x" data-drclear="${d}" title="초기화">✕</button>` : ''}
             </div>
           </div>`;
@@ -3330,13 +3649,21 @@ function openDayRegions(t, focusDay = '') {
         paintDR();
       };
     });
+    body.querySelectorAll('[data-drcopy]').forEach(btn => {
+      btn.onclick = () => {
+        const k = +btn.dataset.drcopy;
+        draft[range[k + 1]] = [...draft[range[k]].slice(-1)];
+        paintDR();
+      };
+    });
     body.querySelectorAll('[data-drclear]').forEach(btn => {
       btn.onclick = () => { draft[btn.dataset.drclear] = []; paintDR(); };
     });
   };
 
-  openDlg(`<h3>일차별 체류 · 이동 지역 설정</h3><div id="dr-body" class="f"></div>`,
+  openDlg(`<h3>일차별 동선 설정</h3><div id="dr-body" class="f"></div>`,
   () => {
+    for (const part of parseCities(v('dr-new'))) if (!regPool.includes(part)) regPool.push(part);
     const clean = {};
     for (const [d, arr] of Object.entries(draft)) {
       if (arr && arr.length) clean[d] = arr;
@@ -3344,7 +3671,7 @@ function openDayRegions(t, focusDay = '') {
     t.dayRegions = clean;
     t.extraRegions = regPool;
     touch(t);
-    toast('일차별 지역 동선이 반영되었어요');
+    toast('일차별 동선이 반영되었어요');
   });
 
   paintDR();
@@ -3356,28 +3683,27 @@ function openPickPlaces(t, day) {
   const idx = range.indexOf(day);
   const all = active(t.places);
   const regs = regionsOf(t);
-  // 그날 지역이 없으면 가장 가까운 전날의 마지막 지역을 미리 선택
-  const prevDay = range.slice(0, Math.max(0, idx)).reverse().find(d => dayRegs(t, d).length);
-  const initRegs = dayRegs(t, day).length ? dayRegs(t, day) : prevDay ? dayRegs(t, prevDay).slice(-1) : [];
-  let selRegs = [...initRegs];
+  const assigned = dayRegs(t, day);
+  let regFilter = assigned.length === 1 ? assigned[0] : (assigned.length > 1 ? '__day__' : '');
   let kindF = '';
-  const picked = new Map(); // placeId -> timeString
+  const picked = new Map();
 
   const paintPicker = () => {
     const box = $('#pk-body');
     if (!box) return;
     const list = all.filter(p => {
-      if (selRegs.length && !selRegs.includes(p.region)) return false;
+      if (regFilter === '__day__' && !assigned.includes(p.region)) return false;
+      if (regFilter && regFilter !== '__day__' && p.region !== regFilter) return false;
       if (kindF && (p.kind || '식당') !== kindF) return false;
       return true;
     }).sort((a, b) => (b.must ? 1 : 0) - (a.must ? 1 : 0));
 
     box.innerHTML = `
-      ${regs.length ? `<div class="chips" style="margin:0">${regs.map(r => {
-        const ord = selRegs.indexOf(r);
-        return `<button type="button" class="chip${ord >= 0 ? ' on' : ''}" data-pkreg="${esc(r)}">${ord >= 0 && selRegs.length > 1 ? `${ord + 1}. ` : ''}${esc(r)} ${all.filter(p => p.region === r).length}</button>`;
-      }).join('')}</div>
-      <span class="sub" style="margin-top:-6px">${selRegs.length ? `${idx >= 0 ? `${idx + 1}일차` : '이 날'} 지역: ${esc(selRegs.join(' → '))}` : '지역을 누르면 이 날 지역으로 정해져요'}</span>` : ''}
+      ${regs.length ? `<div class="chips" style="margin:0">
+        <button type="button" class="chip${!regFilter ? ' on' : ''}" data-pkreg="">전체 ${all.length}</button>
+        ${assigned.length > 1 ? `<button type="button" class="chip${regFilter === '__day__' ? ' on' : ''}" data-pkreg="__day__">${esc(assigned.join('→'))} ${all.filter(p => assigned.includes(p.region)).length}</button>` : ''}
+        ${regs.map(r => `<button type="button" class="chip${regFilter === r ? ' on' : ''}" data-pkreg="${esc(r)}">${esc(r)} ${all.filter(p => p.region === r).length}</button>`).join('')}
+      </div>` : ''}
       <div class="seg" style="overflow-x:auto;max-width:100%">
         <button type="button" data-pkkind="" class="${!kindF ? 'on' : ''}">전체</button>
         ${PLACE_KINDS.map(k => `<button type="button" data-pkkind="${esc(k)}" class="${kindF === k ? 'on' : ''}">${esc(k)}</button>`).join('')}
@@ -3393,11 +3719,11 @@ function openPickPlaces(t, day) {
               <span>
                 <b style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:14.5px;color:var(--ink)">
                   ${esc(p.name)}
-                  ${p.must ? '<span class="tag warn">★ 꼭 갈 곳</span>' : ''}
+                  ${p.must ? '<span class="tag warn">★</span>' : ''}
                   <span class="tag">${esc(p.kind || '식당')}</span>
-                  ${selRegs.length !== 1 && p.region ? `<span class="tag">${esc(p.region)}</span>` : ''}
+                  ${(!regFilter || regFilter === '__day__') && p.region ? `<span class="tag">${esc(p.region)}</span>` : ''}
                   ${pDays.map(dl => `<span class="tag done">${esc(dl)}</span>`).join('')}
-                  ${closedW ? `<span class="tag todo">${closedW}요일 휴무 주의</span>` : ''}
+                  ${closedW ? `<span class="tag todo">${closedW}요일 휴무</span>` : ''}
                 </b>
                 <small class="sub" style="display:block;margin-top:2px">
                   ${[p.hours ? `영업 ${p.hours}` : '', +p.amount > 0 ? `예상 ${won(krw(t, p))}` : '', p.memo || ''].filter(Boolean).join(' · ')}
@@ -3406,14 +3732,14 @@ function openPickPlaces(t, day) {
             </label>
             <input type="time" data-pktime="${esc(p.id)}" value="${esc(picked.get(p.id) || '')}" aria-label="방문 시간">
           </div>`;
-        }).join('') : `<p class="note" style="padding:14px 4px">조건에 맞는 후보지가 없어요. 아래 버튼으로 새 후보지를 바로 등록할 수 있습니다.</p>`}
+        }).join('') : `<p class="note" style="padding:14px 4px">조건에 맞는 후보지가 없어요.</p>`}
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <button type="button" class="text-btn" id="pk-newplace">+ 새 후보지 등록하기</button>
+        <button type="button" class="text-btn" id="pk-newplace">+ 새 후보지 등록</button>
         <span class="sub">${picked.size ? `${picked.size}곳 선택됨` : ''}</span>
       </div>`;
 
-    box.querySelectorAll('[data-pkreg]').forEach(b => { b.onclick = () => { const r = b.dataset.pkreg, i = selRegs.indexOf(r); i >= 0 ? selRegs.splice(i, 1) : selRegs.push(r); paintPicker(); }; });
+    box.querySelectorAll('[data-pkreg]').forEach(b => { b.onclick = () => { regFilter = b.dataset.pkreg; paintPicker(); }; });
     box.querySelectorAll('[data-pkkind]').forEach(b => { b.onclick = () => { kindF = b.dataset.pkkind; paintPicker(); }; });
     box.querySelectorAll('[data-pkchk]').forEach(chk => {
       chk.onchange = () => {
@@ -3433,15 +3759,12 @@ function openPickPlaces(t, day) {
         }
       };
     });
-    $('#pk-newplace')?.addEventListener('click', () => { dlg.close(); openPlace(t, null, selRegs[0] || ''); });
+    $('#pk-newplace')?.addEventListener('click', () => { dlg.close(); openPlace(t, null, assigned[0] || (regFilter !== '__day__' ? regFilter : '')); });
   };
 
   openDlg(`<h3>${idx >= 0 ? `${idx + 1}일차` : kd(day)} · 후보지에서 고르기</h3><div id="pk-body" class="f"></div>`,
   () => {
-    const regChanged = selRegs.join('|') !== dayRegs(t, day).join('|');
-    if (!picked.size && !regChanged) return '일정에 추가할 후보지를 하나 이상 선택해 주세요.';
-    t.dayRegions = { ...(t.dayRegions || {}) };
-    if (selRegs.length) t.dayRegions[day] = [...selRegs]; else delete t.dayRegions[day];
+    if (!picked.size) return '일정에 추가할 후보지를 하나 이상 선택해 주세요.';
     for (const [pid, timeVal] of picked) {
       const p = all.find(x => x.id === pid);
       if (!p) continue;
@@ -3463,7 +3786,7 @@ function openPickPlaces(t, day) {
       syncLinkedCost(t, 'item', saved);
     }
     touch(t);
-    toast(picked.size ? `${picked.size}곳을 ${idx >= 0 ? `${idx + 1}일차` : ''} 일정에 추가했어요` : '이 날 지역을 정했어요');
+    toast(`${picked.size}곳을 ${idx >= 0 ? `${idx + 1}일차` : ''} 일정에 추가했어요`);
   });
 
   paintPicker();
@@ -3481,19 +3804,23 @@ function openPlaceToPlan(t, p) {
     const isMatch = p.region && regs.includes(p.region);
     const closedW = isClosedOn(p, d);
     const already = active(t.items).some(it => it.placeId === p.id && it.day === d);
-    const label = `${isMatch ? '★ ' : ''}${i + 1}일차 · ${kd(d)}${regs.length ? ` [${regs.join('→')}]` : ''}${closedW ? ` · ${closedW}요일 휴무 주의` : ''}${already ? ' (포함됨)' : ''}`;
+    const label = `${isMatch ? '★ ' : ''}${i + 1}일차 · ${kd(d)}${regs.length ? ` [${regs.join('→')}]` : ''}${closedW ? ` · ${closedW}요일 휴무` : ''}${already ? ' (포함됨)' : ''}`;
     return `<option value="${d}" ${d === defDay ? 'selected' : ''}>${esc(label)}</option>`;
   }).join('');
 
   openDlg(`<h3>일정표에 넣기</h3>
     <p class="note" style="margin:-4px 0 2px"><b>${esc(p.name)}</b>${p.region ? ` · ${esc(p.region)}` : ''}${p.closedDays?.length ? ` (${esc(p.closedDays.join('·'))}요일 정기휴무)` : ''}</p>
-    <label>방문할 일차 선택 (${p.region ? `'${esc(p.region)}' 체류일에 ★ 표시` : '날짜 선택'})<select id="p2p-day">${opts}</select></label>
+    ${timeFields(t, 'p2p', null, { leftHtml: `<label>방문 일차<select id="p2p-day">${opts}</select></label>` })}
     <div id="p2p-warn" class="note" style="color:var(--coral);margin:-4px 0 0"></div>
-    ${timeFields(t, 'p2p', null)}
-    <div class="two">
-      <label>예상 비용 (${esc(p.cur || t.cur || 'KRW')})<input id="p2p-amt" inputmode="decimal" value="${esc(p.amount || '')}" placeholder="0"></label>
-      <label>지출 분류${sel('p2p-cat', catsOf(t), p.cat || PLACE_TO_CAT[p.kind] || '관광')}</label>
-    </div>`,
+    <details class="more-fields" ${+p.amount > 0 ? 'open' : ''}>
+      <summary>예상 비용 (${esc(p.cur || t.cur || 'KRW')})</summary>
+      <div class="more-body">
+        <div class="two">
+          <label>금액<input id="p2p-amt" inputmode="decimal" value="${esc(p.amount || '')}" placeholder="0"></label>
+          <label>지출 분류${sel('p2p-cat', catsOf(t), p.cat || PLACE_TO_CAT[p.kind] || '관광')}</label>
+        </div>
+      </div>
+    </details>`,
   () => {
     const d = $('#p2p-day').value;
     const idx = range.indexOf(d);
@@ -3520,7 +3847,7 @@ function openPlaceToPlan(t, p) {
   const daySel = $('#p2p-day'), warnEl = $('#p2p-warn');
   const checkWarn = () => {
     const cw = isClosedOn(p, daySel.value);
-    warnEl.textContent = cw ? `주의: 선택한 날짜는 ${cw}요일로, 이 장소의 정기휴무일입니다.` : '';
+    warnEl.textContent = cw ? `주의: 선택한 날은 ${cw}요일 정기휴무일입니다.` : '';
   };
   daySel?.addEventListener('change', checkWarn);
   checkWarn();
@@ -3530,35 +3857,41 @@ function openPlaceToPlan(t, p) {
 function openBook(t, b) {
   const kinds = metaCfg().bookKinds || DEFAULT_BOOK;
   const docs = active(t.files);
+  const initKind = b?.kind || '숙소';
+  const hasMore = !!(b?.addr || b?.url || b?.fileId || b?.memo);
+
   openDlg(`<h3>${b ? '예약 수정' : '예약 추가'}</h3>
     <label>예약명<input id="b-title" required maxlength="80" value="${esc(b?.title || '')}" placeholder="예: 술탄아흐메트 호텔 3박"></label>
     <div class="two">
-      <label>분류${sel('b-kind', kinds, b?.kind || '숙소')}</label>
+      <label>분류${sel('b-kind', kinds, initKind)}</label>
       <label>진행 상태${sel('b-st', BST, b?.status || 'todo')}</label>
     </div>
     <div class="two">
       <label>이용/체크인 날짜<select id="b-day">${dayOpts(t, b?.day || '', '날짜 미정')}</select></label>
-      <label>예약번호 (원터치 복사용)<input id="b-cno" maxlength="50" value="${esc(b?.confirmNo || '')}" placeholder="예: ABC12345"></label>
+      <label>체크아웃/종료일<select id="b-end">${dayOpts(t, b?.endDay || '', '해당 없음')}</select></label>
     </div>
-    ${timeFields(t, 'b', b)}
-    <div class="two">
-      <label>체크아웃/종료일 (선택)<select id="b-end">${dayOpts(t, b?.endDay || '', '해당 없음')}</select></label>
+    ${timeFields(t, 'b', b, { leftHtml: `<label>예약번호 (선택)<input id="b-cno" maxlength="50" value="${esc(b?.confirmNo || '')}" placeholder="예: ABC12345"></label>`, openExtra: initKind === '항공' || initKind === '교통' })}
     <div class="sub-box">
-      <div class="sub-box-title"><span>결제 금액 · 일정 자동 연동</span></div>
+      <div class="sub-box-title"><span>결제 금액 · 일정 연동</span></div>
       <div class="three">
         <label>금액<input id="b-amt" inputmode="decimal" value="${esc(b?.amount || '')}" placeholder="0"></label>
         <label>통화<select id="b-cur">${curOptionsHtml(t, b?.cur || 'KRW')}</select></label>
-        <label>지출 분류${sel('b-cat', catsOf(t), b?.cat || BOOK_TO_CAT[b?.kind || '숙소'] || '숙소')}</label>
+        <label>지출 분류${sel('b-cat', catsOf(t), b?.cat || BOOK_TO_CAT[initKind] || '숙소')}</label>
       </div>
       <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="b-autoplan" type="checkbox" ${b?.autoPlan !== false ? 'checked' : ''} style="width:18px;height:18px">날짜가 있으면 일정표에도 자동 표시</label>
     </div>
-    <label>주소 · 위치<input id="b-addr" maxlength="120" value="${esc(b?.addr || '')}" placeholder="호텔 주소 또는 공항 터미널"></label>
-    <label>예약 링크<input id="b-url" type="url" value="${esc(b?.url || '')}" placeholder="https://"></label>
-    <label>바우처 파일 연결 / 새로 업로드
-      <select id="b-file"><option value="">연결된 파일 없음</option>${docs.map(f => `<option value="${esc(f.id)}" ${b?.fileId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
-      <input id="b-upfile" type="file" accept="application/pdf,.pdf,image/*" style="margin-top:4px">
-    </label>
-    <label>메모<textarea id="b-memo" rows="2" maxlength="300" placeholder="조식 포함 여부, 수하물 규정…">${esc(b?.memo || '')}</textarea></label>`,
+    <details class="more-fields" ${hasMore ? 'open' : ''}>
+      <summary>주소 · 바우처 파일 · 링크 · 메모</summary>
+      <div class="more-body">
+        <label>주소 · 위치<input id="b-addr" maxlength="120" value="${esc(b?.addr || '')}" placeholder="호텔 주소 또는 공항 터미널"></label>
+        <label>예약 링크<input id="b-url" type="url" value="${esc(b?.url || '')}" placeholder="https://"></label>
+        <label>바우처 파일 연결 / 업로드
+          <select id="b-file"><option value="">연결된 파일 없음</option>${docs.map(f => `<option value="${esc(f.id)}" ${b?.fileId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
+          <input id="b-upfile" type="file" accept="application/pdf,.pdf,image/*" style="margin-top:4px">
+        </label>
+        <label>메모<textarea id="b-memo" rows="2" maxlength="300" placeholder="조식 포함 여부, 수하물 규정…">${esc(b?.memo || '')}</textarea></label>
+      </div>
+    </details>`,
   async () => {
     const title = v('b-title');
     if (!title) return '예약 이름을 적어 주세요.';
@@ -3596,16 +3929,25 @@ function openBook(t, b) {
     syncLinkedCost(t, 'book', deletedBook);
     syncBookToPlan(t, deletedBook);
   }));
+
+  const kindSel = $('#b-kind'), catSel = $('#b-cat'), tMore = $('#b-tmore');
+  let catTouched = false;
+  catSel?.addEventListener('change', () => { catTouched = true; });
+  kindSel?.addEventListener('change', () => {
+    if (!catTouched && BOOK_TO_CAT[kindSel.value]) catSel.value = BOOK_TO_CAT[kindSel.value];
+    if ((kindSel.value === '항공' || kindSel.value === '교통') && tMore) tMore.open = true;
+  });
 }
 
 /* 4. Expense Create / Edit */
 function openCost(t, e) {
   const cats = catsOf(t);
-  const initCur = e?.cur || (t.cur && t.cur !== 'KRW' ? t.cur : 'KRW');
+  const infCur = presetOf(inferCountry(t)).cur;
+  const initCur = e?.cur || (t.cur && t.cur !== 'KRW' ? t.cur : infCur && infCur !== 'KRW' ? infCur : 'KRW');
   const initRate = e?.rate || rateFor(t, initCur);
 
   openDlg(`<h3>${e ? '지출 수정' : '지출 추가'}</h3>
-    ${e?.sourceType ? `<p class="note" style="margin:0;color:var(--accent)">${e.sourceType === 'item' ? '일정' : e.sourceType === 'book' ? '예약' : '쇼핑'} 항목과 연동된 지출입니다. 수정 시 원본 금액도 함께 반영됩니다.</p>` : ''}
+    ${e?.sourceType ? `<p class="note" style="margin:0;color:var(--accent)">${e.sourceType === 'item' ? '일정' : e.sourceType === 'book' ? '예약' : '쇼핑'}과 연동된 지출입니다.</p>` : ''}
     <label>항목명<input id="c-title" required maxlength="70" value="${esc(e?.title || '')}" placeholder="예: 공항 버스 / 점심 식사"></label>
     <div class="three">
       <label>금액<input id="c-amt" required inputmode="decimal" value="${esc(e?.amount ?? '')}" placeholder="0"></label>
@@ -3616,7 +3958,7 @@ function openCost(t, e) {
       <label>카테고리${sel('c-cat', cats, e?.cat || '음식')}</label>
       <label>날짜<select id="c-day">${dayOpts(t, e ? e.day : (today >= t.start && today <= t.end ? today : ''), '출발 전 / 공통')}</select></label>
     </div>
-    <label>코멘트<input id="c-memo" maxlength="120" value="${esc(e?.memo || '')}" placeholder="결제 수단, 인원 등"></label>`,
+    <label>메모 (선택)<input id="c-memo" maxlength="120" value="${esc(e?.memo || '')}" placeholder="결제 수단, 인원 등"></label>`,
   () => {
     const title = v('c-title'), amount = num('c-amt');
     if (!title) return '항목명을 적어 주세요.';
@@ -3652,7 +3994,7 @@ function openShop(t, x) {
       <label>통화<select id="s-cur">${curOptionsHtml(t, x?.cur)}</select></label>
     </div>
     <label>구매 장소 · 매장명<input id="s-place" maxlength="60" value="${esc(x?.place || '')}" placeholder="예: 그랜드 바자르 / 면세점"></label>
-    <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="s-done" type="checkbox" ${x?.done ? 'checked' : ''} style="width:18px;height:18px">구매 완료 (체크 시 예산 지출에 자동 합산)</label>`,
+    <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="s-done" type="checkbox" ${x?.done ? 'checked' : ''} style="width:18px;height:18px">구매 완료 (예산 지출에 자동 합산)</label>`,
   () => {
     const name = v('s-name');
     if (!name) return '품목 이름을 적어 주세요.';
@@ -3680,10 +4022,10 @@ function openLog(t, l) {
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center">
       <span style="font-size:13px;font-weight:600;color:var(--ink-soft)">내용</span>
-      <button type="button" class="mini-btn" id="btn-fill-prompts">+ 5문 5답 회고 질문 넣기</button>
+      <button type="button" class="mini-btn" id="btn-fill-prompts">+ 5문 5답 질문 넣기</button>
     </div>
-    <textarea id="l-text" rows="8" maxlength="6000" required placeholder="오늘 있었던 일이나 기억하고 싶은 감정을 자유롭게 남겨 보세요.">${esc(l?.text || '')}</textarea>
-    <label>사진 함께 첨부 (선택)<input id="l-files" type="file" multiple accept="image/*"></label>`,
+    <textarea id="l-text" rows="7" maxlength="6000" required placeholder="오늘 있었던 일이나 기억하고 싶은 감정을 남겨 보세요.">${esc(l?.text || '')}</textarea>
+    <label>사진 첨부 (선택)<input id="l-files" type="file" multiple accept="image/*"></label>`,
   async () => {
     const text = v('l-text');
     if (!text) return '내용을 적어 주세요.';
@@ -3700,13 +4042,16 @@ function openLog(t, l) {
 
 /* 7. Budget & Multi-Currency Config */
 function openBudget(t) {
+  const infPreset = presetOf(inferCountry(t));
+  const initCur = t.cur && t.cur !== 'KRW' ? t.cur : (infPreset.cur && infPreset.cur !== 'KRW' ? infPreset.cur : '');
+  const initRate = t.rate && t.cur !== 'KRW' ? t.rate : (initCur ? rateFor(t, initCur) : '');
   openDlg(`<h3>예산 · 기준 환율 설정</h3>
     <label>전체 여행 예산 (원화)<input id="b-bud" inputmode="numeric" value="${esc(t.budget || '')}" placeholder="예: 2500000"></label>
     <div class="two">
-      <label>주 사용 현지 통화 (영문 3자리)<input id="b-cur" maxlength="3" value="${esc(t.cur && t.cur !== 'KRW' ? t.cur : '')}" placeholder="TRY, EUR, JPY…" style="text-transform:uppercase"></label>
-      <label>1단위당 원화 환율<input id="b-rate" inputmode="decimal" value="${esc(t.rate || '')}" placeholder="예: 40"></label>
+      <label>주 사용 현지 통화<input id="b-cur" maxlength="3" value="${esc(initCur)}" placeholder="TRY, EUR, JPY…" style="text-transform:uppercase"></label>
+      <label>1단위당 원화 환율<input id="b-rate" inputmode="decimal" value="${esc(initRate)}" placeholder="예: 40"></label>
     </div>
-    <p class="note">엔화(JPY)·동(VND)·루피아(IDR)도 1단위 기준입니다 (100엔=940원이면 9.4). 지출 추가 시 다른 통화도 개별 환율로 함께 입력할 수 있어요.</p>`,
+    <p class="note" style="margin:0">1단위 기준입니다 (100엔=940원이면 9.4).</p>`,
   () => {
     const bud = num('b-bud') || 0, c = v('b-cur').toUpperCase(), rate = num('b-rate') || 0;
     if (c && !/^[A-Z]{3}$/.test(c)) return '통화는 영문 3글자로 적어 주세요 (예: TRY, EUR, JPY).';
@@ -3719,17 +4064,16 @@ function openBudget(t) {
   });
 }
 
-/* 8. Country / Local Info Edit */
+/* 8. Local Info Edit (중복 국가 입력 제거) */
 function openInfo(t) {
-  const preset = presetOf(t.country);
+  const cName = inferCountry(t);
+  const preset = presetOf(cName);
   const info = t.info || {};
-  openDlg(`<h3>현지 필수 정보</h3>
-    <label>국가명<input id="inf-country" maxlength="40" value="${esc(t.country || '')}" placeholder="예: 튀르키예, 일본"></label>
+  openDlg(`<h3>현지 정보 수정${cName ? ` · ${preset.flag || ''} ${esc(cName)}` : ''}</h3>
     <label>전압 · 플러그<input id="inf-volt" maxlength="80" value="${esc(info.volt || preset.volt || '')}" placeholder="예: 220V / 한국 플러그 호환"></label>
     <label>비자 · 입국 준비 서류<input id="inf-visa" maxlength="100" value="${esc(info.visa || preset.visa || '')}" placeholder="예: 무비자 90일, 전자입국신고서"></label>
     <label>비상연락처 · 시차 · 현지 팁<textarea id="inf-tip" rows="3" maxlength="300" placeholder="대사관 번호, 팁 문화, 주의사항…">${esc(info.tip || preset.tip || '')}</textarea></label>`,
   () => {
-    t.country = v('inf-country');
     t.info = { volt: v('inf-volt'), visa: v('inf-visa'), tip: v('inf-tip') };
     touch(t);
   });
@@ -3758,7 +4102,8 @@ function openQuickAdd(t, mode = 'cost') {
   const range = days(t.start, t.end);
   const defDay = range.includes(today) ? today : (range[0] || '');
   const cats = catsOf(t);
-  const defCur = t.cur && t.cur !== 'KRW' ? t.cur : 'KRW';
+  const infCur = presetOf(inferCountry(t)).cur;
+  const defCur = t.cur && t.cur !== 'KRW' ? t.cur : (infCur && infCur !== 'KRW' ? infCur : 'KRW');
 
   const renderQuickForm = qMode => {
     const switcher = `<div class="seg" style="width:100%;display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:4px">
@@ -3778,7 +4123,7 @@ function openQuickAdd(t, mode = 'cost') {
         <div class="sub" id="q-preview" style="margin-top:-6px"></div>
         <label>카테고리<div class="opts">${cats.map((c, idx) => `<label><input type="radio" name="qcat" value="${esc(c)}" ${idx === 3 || (idx === 0 && cats.length < 4) ? 'checked' : ''}>${esc(catLabel(c))}</label>`).join('')}</div></label>
         <div class="two">
-          <label>항목명 (비워두면 카테고리로 저장)<input id="q-title" maxlength="60" placeholder="예: 택시, 커피, 입장권"></label>
+          <label>항목명 (선택)<input id="q-title" maxlength="60" placeholder="예: 택시, 커피, 입장권"></label>
           <label>날짜<select id="q-day">${dayOpts(t, defDay, '출발 전')}</select></label>
         </div>`,
       () => {
@@ -3807,20 +4152,14 @@ function openQuickAdd(t, mode = 'cost') {
           <label>날짜<select id="q-day">${dayOpts(t, defDay)}</select></label>
           <label>시간 (선택)<input id="q-time" type="time"></label>
         </div>
-        <div class="two">
-          <label>비용 자동연동 (선택)<input id="q-amt" inputmode="decimal" placeholder="0 (${defCur})"></label>
-          <label>카테고리${sel('q-cat', cats, '관광')}</label>
-        </div>
-        <label>주소 · 메모 (선택)<input id="q-addr" maxlength="120" placeholder="지도 검색용 장소명"></label>`,
+        <label>메모 · 주소 (선택)<input id="q-addr" maxlength="120" placeholder="장소명 또는 간단 메모"></label>`,
       () => {
         const title = v('q-title');
         if (!title) return '할 일을 적어 주세요.';
-        const amt = num('q-amt') || 0;
-        const saved = upsertSub(t, 'items', null, {
+        upsertSub(t, 'items', null, {
           title, day: $('#q-day').value, time: $('#q-time').value,
-          addr: v('q-addr'), amount: amt, cur: defCur, rate: rateFor(t, defCur), cat: $('#q-cat').value
+          addr: v('q-addr'), amount: 0, cur: defCur, rate: rateFor(t, defCur), cat: '관광'
         });
-        syncLinkedCost(t, 'item', saved);
         touch(t);
         toast('일정이 추가되었어요');
       });
@@ -3832,25 +4171,19 @@ function openQuickAdd(t, mode = 'cost') {
         <label>식당 · 명소 이름<input id="q-title" required maxlength="80" placeholder="예: 아야 소피아 / 세븐힐즈 레스토랑"></label>
         <div class="two">
           <label>지역 · 도시<input id="q-reg" list="q-reg-dl" maxlength="40" value="${esc(defReg)}" placeholder="예: 이스탄불"><datalist id="q-reg-dl">${regs.map(r => `<option value="${esc(r)}">`).join('')}</datalist></label>
-          <label>분류${sel('q-kind', PLACE_KINDS, '식당')}</label>
+          <label>분류${sel('q-kind', PLACE_KINDS, S.quickKind || '식당')}</label>
         </div>
         ${regs.length ? `<div class="chips" style="margin:-4px 0 0">${regs.map(r => `<button type="button" class="chip" style="min-height:26px;font-size:12px" data-qfillreg="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
-        <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)">
-          <input id="q-must" type="checkbox" style="width:18px;height:18px;accent-color:var(--ink)"><span>★ 꼭 갈 곳</span>
-        </label>
-        <div class="two">
-          <label>예상 비용 (선택)<input id="q-amt" inputmode="decimal" placeholder="0 (${defCur})"></label>
-          <label>메모 (선택)<input id="q-memo" maxlength="200" placeholder="대표 메뉴 · 팁"></label>
-        </div>
-        <p class="note" style="margin:0">영업시간·휴무일·지도 링크는 후보지 탭에서 이어서 입력할 수 있어요.</p>`,
+        <label>메모 (선택)<input id="q-memo" maxlength="200" placeholder="대표 메뉴 · 팁"></label>`,
       () => {
         const name = v('q-title');
         if (!name) return '장소 이름을 적어 주세요.';
         const reg = v('q-reg'), kind = $('#q-kind').value;
+        S.quickKind = kind;
         if (reg && !(t.extraRegions || []).includes(reg)) t.extraRegions = [...new Set([...(t.extraRegions || []), reg])];
         upsertSub(t, 'places', null, {
-          name, region: reg, kind, must: $('#q-must').checked, hours: '', closedDays: [], addr: '', url: '',
-          amount: num('q-amt') || 0, cur: defCur, rate: rateFor(t, defCur), cat: PLACE_TO_CAT[kind] || cats[0], memo: v('q-memo')
+          name, region: reg, kind, must: false, hours: '', closedDays: [], addr: '', url: '',
+          amount: 0, cur: defCur, rate: rateFor(t, defCur), cat: PLACE_TO_CAT[kind] || cats[0], memo: v('q-memo')
         });
         touch(t);
         toast(`${reg ? reg + ' · ' : ''}후보지에 저장했어요`);
@@ -4147,7 +4480,7 @@ $('#app').addEventListener('click', e => {
   if (!b) return;
   const t = cur(), d = b.dataset;
 
-  if ('trip' in d) { S.cur = d.trip || null; S.catFilter = ''; S.photoDay = ''; S.placeReg = ''; S.placeKind = ''; if (t?.id !== S.cur) S.tab = 'overview'; render(); scrollTo(0, 0); }
+  if ('trip' in d) { S.cur = d.trip || null; S.catFilter = ''; S.photoDay = ''; S.planEdit = false; S.placeReg = ''; S.placeKind = ''; if (t?.id !== S.cur) S.tab = 'overview'; render(); scrollTo(0, 0); }
   else if (d.tab) { S.tab = d.tab; render(); }
   else if (d.hview) { S.homeView = d.hview; render(); }
   else if (d.cal) { S.calMonth = d.cal; render(); }
@@ -4169,12 +4502,17 @@ $('#app').addEventListener('click', e => {
   else if (d.act === 'book') openBook(t);
   else if (d.act === 'shop') openShop(t);
   else if (d.act === 'log') openLog(t);
+  else if (d.act === 'planedit') { S.planEdit = !S.planEdit; render(); }
   else if (d.act === 'place') openPlace(t);
   else if (d.act === 'dayregions') openDayRegions(t);
-  else if (d.dayreg) openPickPlaces(t, d.dayreg);
+  else if (d.dayreg) openSingleDayRegion(t, d.dayreg);
   else if ('pickplace' in d) { const rg = days(t.start, t.end); openPickPlaces(t, d.pickplace || (rg.includes(today) ? today : rg[0] || '')); }
-  else if ('preg' in d) { S.placeReg = d.preg; S.placeKind = ''; render(); scrollTo(0, 0); }
+  else if ('preg' in d) { S.placeReg = d.preg; S.placeKind = ''; render(); }
   else if (d.act === 'addregion') openAddRegion(t);
+  else if (d.qpkind) {
+    S.quickKind = d.qpkind;
+    document.querySelectorAll('[data-qpkind]').forEach(el => el.classList.toggle('on', el.dataset.qpkind === d.qpkind));
+  }
   else if ('pkind' in d) { S.placeKind = d.pkind; render(); }
   else if (d.pmust) { S.placeMust = !S.placeMust; render(); }
   else if (d.punsched) { S.placeUnsched = !S.placeUnsched; render(); }
@@ -4263,11 +4601,7 @@ $('#app').addEventListener('click', e => {
 
 $('#app').addEventListener('change', e => {
   const t = cur(), el = e.target, d = el.dataset;
-  if (el.id === 'trip-status-sel' && t) {
-    t.manualStatus = el.value;
-    touch(t);
-    toast('여행 상태가 변경되었어요');
-  }
+  if (el.id === 'qp-kind') { S.quickKind = el.value; }
   else if (d.chk) { const c = findSub(t, 'checks', d.chk); if (c) { c.done = el.checked; c.updated = Date.now(); touch(t); } }
   else if (d.todo) { const td = findSub(t, 'todos', d.todo); if (td) { td.done = el.checked; td.updated = Date.now(); touch(t); } }
   else if (d.shopchk) {
@@ -4297,7 +4631,40 @@ $('#app').addEventListener('change', e => {
 $('#app').addEventListener('submit', e => {
   e.preventDefault();
   const t = cur();
-  if (e.target.id === 'chkf' && t) {
+  if (e.target.id === 'qpf' && t) {
+    let raw = v('qp-name'); if (!raw) return;
+    let url = '';
+    const urlMatch = raw.match(/https?:\/\/\S+/i);
+    if (urlMatch) {
+      url = urlMatch[0];
+      raw = raw.replace(urlMatch[0], '').trim();
+    }
+    const [namePart, ...memoParts] = raw ? raw.split(/\s*·\s*/) : [url];
+    const kind = $('#qp-kind')?.value || S.quickKind || '식당';
+    S.quickKind = kind;
+    const reg = S.placeReg === '__none__' ? '' : (S.placeReg || $('#qp-reg')?.value || '');
+    const infCur = presetOf(inferCountry(t)).cur;
+    const defCur = t.cur && t.cur !== 'KRW' ? t.cur : (infCur && infCur !== 'KRW' ? infCur : 'KRW');
+    upsertSub(t, 'places', null, {
+      name: namePart || url,
+      region: reg,
+      kind,
+      must: false,
+      hours: '',
+      closedDays: [],
+      addr: '',
+      url,
+      amount: 0,
+      cur: defCur,
+      rate: rateFor(t, defCur),
+      cat: PLACE_TO_CAT[kind] || catsOf(t)[0],
+      memo: memoParts.join(' · ')
+    });
+    touch(t);
+    if ($('#qp-reg') && reg) $('#qp-reg').value = reg;
+    $('#qp-name')?.focus();
+  }
+  else if (e.target.id === 'chkf' && t) {
     const x = v('chkin'); if (!x) return;
     const tag = $('#chktag').value;
     upsertSub(t, 'checks', null, { text: x, tag, done: false });
