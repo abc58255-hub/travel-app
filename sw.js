@@ -1,5 +1,5 @@
 // Network-first for app shell updates; instant offline fallback from cache.
-const C = 'travel-v7';
+const C = 'travel-v8';
 const FILES = [
   './',
   'index.html',
