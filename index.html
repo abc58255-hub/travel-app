@@ -209,6 +209,8 @@
     .sync:hover { background: var(--surface-subtle); color: var(--ink); }
     .sync.err { color: var(--coral); background: var(--coral-soft); }
     .sync.err::before { background: var(--coral); opacity: 1; }
+    /* 폰에서는 정상 상태는 점만, 오류일 때만 문구를 보여 여행 탭 자리를 남긴다 */
+    @media (max-width: 480px) { .sync:not(.err) { font-size: 0; gap: 0; padding: 0 8px; } }
 
     .icon-btn {
       display: inline-flex;
@@ -1431,7 +1433,7 @@ const canon = a => JSON.stringify([...a].sort((x, y) => (x.id < y.id ? -1 : 1)))
 
 /* Self-checks */
 console.assert(days('2026-12-30', '2027-01-02').join() === '2026-12-30,2026-12-31,2027-01-01,2027-01-02', 'days crosses year');
-console.assert(krw({ rate: 9.5 }, { cur: 'JPY', amount: 1000 }) === 9500 && krw({}, { cur: 'KRW', amount: 500 }) === 500, 'krw calc');
+console.assert(krw({ cur: 'JPY', rate: 9.5 }, { cur: 'JPY', amount: 1000 }) === 9500 && krw({}, { cur: 'KRW', amount: 500 }) === 500, 'krw calc');
 {
   const mTest = merge(
     [{ id: 't1', name: 'A', updated: 10, items: [{ id: 'i1', title: '일정1', updated: 10 }], costs: [{ id: 'c1', title: '점심', amount: 1000, updated: 20 }] }],
@@ -2313,10 +2315,10 @@ function plan(t, range) {
               ${x.fileId && !itemPhotos.length ? `<button class="mini-btn" data-file="${esc(x.fileId)}">${IC.doc} 바우처</button>` : ''}
             </div>
             <div class="move-bar" aria-label="일정 순서 및 날짜 이동">
-              ${idx > 0 ? `<button data-mvday="${esc(x.id)}" data-delta="-1" title="전날로 이동">‹일</button>` : ''}
+              ${idx > 0 ? `<button data-mvday="${esc(x.id)}" data-delta="-1" title="전날로 이동">‹ 전날</button>` : ''}
               ${k > 0 ? `<button data-mvord="${esc(x.id)}" data-dir="-1" title="위로 이동">↑</button>` : ''}
               ${k < its.length - 1 ? `<button data-mvord="${esc(x.id)}" data-dir="1" title="아래로 이동">↓</button>` : ''}
-              ${idx >= 0 && idx < range.length - 1 ? `<button data-mvday="${esc(x.id)}" data-delta="1" title="다음날로 이동">일›</button>` : ''}
+              ${idx >= 0 && idx < range.length - 1 ? `<button data-mvday="${esc(x.id)}" data-delta="1" title="다음날로 이동">다음날 ›</button>` : ''}
               <button data-dupitem="${esc(x.id)}" title="일정 복제">복제</button>
             </div>
           </div>
