@@ -1,5 +1,5 @@
 // Network-first for app shell updates; instant offline fallback from cache.
-const C = 'travel-v8';
+const C = 'travel-v9';
 const FILES = [
   './',
   'index.html',
@@ -7,7 +7,8 @@ const FILES = [
   'icons/icon.svg',
   'icons/icon-180.png',
   'icons/icon-192.png',
-  'icons/icon-512.png'
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', e => {
