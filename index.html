@@ -1240,6 +1240,154 @@
       word-break: keep-all;
       overflow-wrap: anywhere;
     }
+
+    /* ---------- Regional Candidates & Day-Region Linking ---------- */
+    .stop-reg {
+      font-style: normal;
+      color: var(--mute);
+      font-weight: 500;
+    }
+    .reg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 25px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+    }
+    .reg-pill:hover { background: var(--surface-hover); color: var(--ink); }
+    .reg-pill.empty {
+      background: transparent;
+      border-style: dashed;
+      color: var(--mute);
+      font-weight: 500;
+    }
+    .place-row {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 8px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .place-row:last-of-type { border-bottom: 0; }
+    .star-btn {
+      min-width: 26px;
+      min-height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--line-strong);
+      font-size: 16px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+    .star-btn:hover { background: var(--surface-subtle); color: var(--ink-soft); }
+    .star-btn.on { color: var(--amber); }
+    .place-main {
+      border: 0;
+      background: none;
+      padding: 2px 4px;
+      text-align: left;
+      width: 100%;
+      min-height: auto;
+      border-radius: 8px;
+    }
+    .place-main:hover { background: var(--surface-subtle); }
+    .place-main b {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .place-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+    .place-foot {
+      grid-column: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    @media (max-width: 480px) { .place-foot { grid-column: 1 / -1; } }
+    .wd-opts { display: flex; gap: 5px; flex-wrap: wrap; }
+    .wd-opts label {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--mute);
+      user-select: none;
+    }
+    .wd-opts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .wd-opts label:has(input:checked) {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+    .dayreg-row {
+      display: grid;
+      grid-template-columns: 7.2em minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .dayreg-row:last-of-type { border-bottom: 0; }
+    .reg-toggle {
+      min-height: 27px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 550;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--mute);
+    }
+    .reg-toggle.on {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+      font-weight: 650;
+    }
+    .pick-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 2px;
+      border-bottom: 1px solid var(--line);
+    }
+    .pick-row:last-of-type { border-bottom: 0; }
+    .pick-row input[type="time"] {
+      width: 108px;
+      padding: 5px 8px;
+      font-size: 13px;
+      min-height: 32px;
+    }
   </style>
 </head>
 <body>
@@ -1301,6 +1449,8 @@ const IC = {
 const DEFAULT_CATS = ['항공', '숙소', '교통', '음식', '액티비티', '관광', '기념품/쇼핑', '기타 비용'];
 const DEFAULT_BOOK = ['숙소', '항공', '교통', '액티비티', '관광지', '식당'];
 const BOOK_TO_CAT = { '숙소': '숙소', '항공': '항공', '교통': '교통', '액티비티': '액티비티', '관광지': '관광', '식당': '음식' };
+const PLACE_KINDS = ['식당', '카페', '관광명소', '쇼핑', '기타'];
+const PLACE_TO_CAT = { '식당': '음식', '카페': '음식', '관광명소': '관광', '쇼핑': '기념품/쇼핑', '기타': '기타 비용' };
 const BST = [['todo', '예약 필요'], ['doing', '예약 진행중'], ['done', '예약 완료']];
 const DEFAULT_PTAGS = ['서류', '돈', '전자기기', '의류', '약', '화장품', '기타'];
 const PURP = ['힐링', '가족여행', '혼자여행', '친구와여행', '부모님효도', '맛집투어', '당일치기', '장기여행'];
@@ -1388,7 +1538,7 @@ function status(t) {
 }
 
 /* ---------- Item-level Conflict-Free Merge ---------- */
-const SUB_KEYS = ['items', 'books', 'costs', 'shop', 'checks', 'todos', 'files', 'logs'];
+const SUB_KEYS = ['items', 'books', 'costs', 'shop', 'checks', 'todos', 'files', 'logs', 'places'];
 function mergeArr(loc = [], rem = []) {
   const m = new Map();
   for (const x of rem) if (x && x.id) m.set(x.id, x);
@@ -1420,6 +1570,8 @@ function mergeTripObj(loc, rem) {
     if (loc[k] || rem[k]) merged[k] = mergeArr(loc[k], rem[k]);
   }
   merged.rates = { ...(older.rates || {}), ...(newer.rates || {}) };
+  merged.dayRegions = { ...(older.dayRegions || {}), ...(newer.dayRegions || {}) };
+  merged.extraRegions = [...new Set([...(older.extraRegions || []), ...(newer.extraRegions || [])])];
   return merged;
 }
 function merge(loc, rem) {
@@ -1487,10 +1639,14 @@ const ikeys = st => dbp.then(db => db ? new Promise(ok => {
 const S = {
   trips: [],
   cur: null,
-  tab: 'overview',      // overview | plan | money | book | files | shop | pack | log
+  tab: 'overview',      // overview | plan | places | money | book | files | shop | pack | log
   homeView: 'list',     // list | cal | countries | photos
   calMonth: today.slice(0, 7),
   planView: 'list',     // list | board
+  placeReg: '',         // '' | '__none__' | regionName
+  placeKind: '',        // '' | 식당 | 카페 | 관광명소 | 쇼핑 | 기타
+  placeMust: false,
+  placeUnsched: false,
   moneyView: 'date',    // date | cat
   catFilter: '',
   photoDay: '',
@@ -1518,6 +1674,36 @@ const metaCfg = () => {
 };
 const catsOf = t => [...new Set([...(metaCfg().cats || DEFAULT_CATS), ...active(t?.costs).map(c => c.cat).filter(Boolean)])];
 const catLabel = c => c;
+
+/* Regional & Candidate Helpers */
+const parseCities = str => String(str || '').split(/[,·/→]+/).map(s => s.trim()).filter(Boolean);
+const dayRegs = (t, d) => ((t?.dayRegions && t.dayRegions[d]) || []).filter(Boolean);
+const dayRegLabel = (t, d) => dayRegs(t, d).join(' → ');
+const regionsOf = t => [...new Set([
+  ...parseCities(t?.cities),
+  ...Object.values(t?.dayRegions || {}).flat().filter(Boolean),
+  ...(t?.extraRegions || []).filter(Boolean),
+  ...active(t?.places).map(p => p.region).filter(Boolean)
+])];
+function daysForRegion(t, reg, range) {
+  if (!reg) return '';
+  const idxs = range.map((d, i) => dayRegs(t, d).includes(reg) ? i + 1 : 0).filter(Boolean);
+  if (!idxs.length) return '';
+  if (idxs.length > 1 && idxs[idxs.length - 1] - idxs[0] === idxs.length - 1) return `${idxs[0]}~${idxs[idxs.length - 1]}일차`;
+  return idxs.join('·') + '일차';
+}
+function placeDays(t, placeId, range) {
+  const ds = [...new Set(active(t?.items).filter(i => i.placeId === placeId && i.day).map(i => i.day))].sort();
+  return ds.map(d => {
+    const idx = range.indexOf(d);
+    return idx >= 0 ? `${idx + 1}일차` : md(d);
+  });
+}
+function isClosedOn(place, dateStr) {
+  if (!dateStr || !place?.closedDays?.length) return '';
+  const w = WD[pd(dateStr).getDay()];
+  return place.closedDays.includes(w) ? w : '';
+}
 
 /* Toast helper */
 let toastT = null;
@@ -1818,6 +2004,7 @@ async function addFiles(t, list, kind, opts = {}) {
 const TABS = [
   ['overview', '개요'],
   ['plan', '일정'],
+  ['places', '후보지'],
   ['money', '예산'],
   ['book', '예약'],
   ['files', '사진·서류'],
@@ -1892,18 +2079,22 @@ function render() {
         </div>
       </div>
       <div class="band-actions">
+        <button class="ghost-btn" data-act="dayregions">동선 설정</button>
         <button class="ghost-btn" data-act="trip">편집</button>
       </div>
     </div>
     ${pinnedFiles.length ? `<div class="pin-strip">${pinnedFiles.map(f => `<button class="pin-pill" data-file="${esc(f.id)}">${IC.pin}<span>${esc(f.name)}</span></button>`).join('')}</div>` : ''}
     <div class="route">
-      ${range.map((d, i) => `<button class="stop${d === today ? ' today' : ''}" data-go="${d}"><span class="dot">${i + 1}</span><small>${md(d)} ${WD[pd(d).getDay()]}</small></button>`).join('')}
+      ${range.map((d, i) => {
+        const rl = dayRegs(t, d).join('→');
+        return `<button class="stop${d === today ? ' today' : ''}" data-go="${d}"><span class="dot">${i + 1}</span><small>${md(d)} ${WD[pd(d).getDay()]}${rl ? `<em class="stop-reg"> · ${esc(rl)}</em>` : ''}</small></button>`;
+      }).join('')}
     </div>
     <nav class="tabs" aria-label="여행 섹션">
       ${TABS.map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}
     </nav>
   </header>
-  <main class="pad">${({ overview, plan, money, book, files, shop, pack, log })[S.tab](t, range)}</main>`;
+  <main class="pad">${({ overview, plan, places, money, book, files, shop, pack, log })[S.tab](t, range)}</main>`;
 
   paint();
   fillThumbs();
@@ -2144,7 +2335,10 @@ function overview(t, range) {
     <!-- 주요 일정 -->
     <section class="panel">
       <div class="sec-head">
-        <h2>${range.includes(today) ? `오늘 일정 (${focusIdx + 1}일차)` : `${focusIdx >= 0 ? `${focusIdx + 1}일차 일정` : kd(focusDay)}`}</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2>${range.includes(today) ? `오늘 일정 (${focusIdx + 1}일차)` : `${focusIdx >= 0 ? `${focusIdx + 1}일차 일정` : kd(focusDay)}`}</h2>
+          ${dayRegLabel(t, focusDay) ? `<span class="reg-pill">${esc(dayRegLabel(t, focusDay))}</span>` : ''}
+        </div>
         <button class="text-btn" data-tab="plan">전체 일정 ›</button>
       </div>
       ${focusItems.length ? focusItems.slice(0, 5).map(x => `<button class="row" data-item="${esc(x.id)}">
@@ -2154,8 +2348,9 @@ function overview(t, range) {
           ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
         </span>
       </button>`).join('') : `<p class="note">${kd(focusDay)}에 등록된 일정이 아직 없어요.</p>`}
-      <div style="margin-top:10px">
-        <button class="add" data-add="${esc(focusDay)}">+ ${focusIdx >= 0 ? `${focusIdx + 1}일차` : ''} 일정 추가</button>
+      <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+        ${active(t.places).length ? `<button class="add" data-pickplace="${esc(focusDay)}">+ 후보지에서 고르기</button>` : ''}
+        <button class="add" data-add="${esc(focusDay)}">+ ${focusIdx >= 0 ? `${focusIdx + 1}일차` : ''} 직접 추가</button>
       </div>
     </section>
 
@@ -2168,6 +2363,7 @@ function overview(t, range) {
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
         <span class="tag done">예약 완료 ${bDone}</span>
         <span class="tag todo">미완료 ${bTodo.length}</span>
+        <button class="tag" style="border:0;min-height:24px" data-tab="places">후보지 ${active(t.places).length}</button>
         <button class="tag doing" style="border:0;min-height:24px" data-tab="pack">준비물 ${cDone}/${checks.length}</button>
         <button class="tag" style="border:0;min-height:24px" data-tab="files">서류 ${docs.length}</button>
       </div>
@@ -2226,17 +2422,21 @@ function plan(t, range) {
   const items = active(t.items);
   const costs = active(t.costs);
   const files = active(t.files);
+  const allPlaces = active(t.places);
   const extra = [...new Set(items.map(i => i.day).filter(d => d && !range.includes(d)))].sort();
   const allDays = range.concat(extra);
 
   const header = `<div class="sec-head" style="margin-bottom:16px">
     <div>
       <h2>일정표</h2>
-      <span class="sub">일정에 입력한 비용·사진은 예산과 사진첩에 자동 연동됩니다</span>
+      <span class="sub">일차별 체류·이동 지역을 지정하면 해당 지역 후보지 중에서 바로 골라 담을 수 있습니다</span>
     </div>
-    <div class="seg">
-      <button data-pview="list" class="${S.planView === 'list' ? 'on' : ''}">타임라인</button>
-      <button data-pview="board" class="${S.planView === 'board' ? 'on' : ''}">일차 보드</button>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button class="mini-btn" data-act="dayregions">일차별 지역 설정</button>
+      <div class="seg">
+        <button data-pview="list" class="${S.planView === 'list' ? 'on' : ''}">타임라인</button>
+        <button data-pview="board" class="${S.planView === 'board' ? 'on' : ''}">일차 보드</button>
+      </div>
     </div>
   </div>`;
 
@@ -2246,27 +2446,38 @@ function plan(t, range) {
         const idx = range.indexOf(d);
         const its = sortedDayItems(items.filter(x => x.day === d));
         const daySpent = costs.filter(c => c.day === d).reduce((s, c) => s + krw(t, c), 0);
+        const rLabel = dayRegLabel(t, d);
         return `<div class="board-col" id="d${d}">
-          <div class="day-head">
+          <div class="day-head" style="flex-wrap:wrap">
             <h2>${idx < 0 ? '기간 밖' : `Day ${idx + 1}`} <span class="sub">${md(d)}(${WD[pd(d).getDay()]})</span></h2>
             ${daySpent ? `<span class="day-sum">${won(daySpent)}</span>` : ''}
           </div>
-          ${its.map((x, k) => `<div class="board-card">
-            <button class="row" style="grid-template-columns:1fr;padding:0" data-item="${esc(x.id)}">
-              <span class="row-main">
-                <b>${x.time ? `<span class="t" style="font-size:13px">${esc(x.time)}</span> ` : ''}${esc(x.title)}</b>
-                ${+x.amount > 0 ? `<p style="color:var(--ink);font-weight:600">${won(krw(t, x))} · ${esc(x.cat || '기타 비용')}</p>` : ''}
-                ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
-              </span>
-            </button>
-            <div class="board-card-moves">
-              ${idx > 0 ? `<button data-mvday="${esc(x.id)}" data-delta="-1" title="전날로 이동">‹ 전날</button>` : ''}
-              ${k > 0 ? `<button data-mvord="${esc(x.id)}" data-dir="-1" title="위로">↑</button>` : ''}
-              ${k < its.length - 1 ? `<button data-mvord="${esc(x.id)}" data-dir="1" title="아래로">↓</button>` : ''}
-              ${idx >= 0 && idx < range.length - 1 ? `<button data-mvday="${esc(x.id)}" data-delta="1" title="다음날로 이동">다음날 ›</button>` : ''}
-            </div>
-          </div>`).join('')}
-          <button class="add" data-add="${d}">+ 일정 추가</button>
+          <div style="margin-bottom:8px">
+            <button class="reg-pill${rLabel ? '' : ' empty'}" data-dayreg="${d}">${rLabel ? esc(rLabel) : '+ 지역 지정'}</button>
+          </div>
+          ${its.map((x, k) => {
+            const linkedPlace = x.placeId ? allPlaces.find(p => p.id === x.placeId) : null;
+            const closedWd = linkedPlace ? isClosedOn(linkedPlace, d) : '';
+            return `<div class="board-card">
+              <button class="row" style="grid-template-columns:1fr;padding:0" data-item="${esc(x.id)}">
+                <span class="row-main">
+                  <b>${x.time ? `<span class="t" style="font-size:13px">${esc(x.time)}</span> ` : ''}${esc(x.title)}${closedWd ? ` <span class="tag todo">${closedWd}요일 휴무 주의</span>` : ''}</b>
+                  ${+x.amount > 0 ? `<p style="color:var(--ink);font-weight:600">${won(krw(t, x))} · ${esc(x.cat || '기타 비용')}</p>` : ''}
+                  ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
+                </span>
+              </button>
+              <div class="board-card-moves">
+                ${idx > 0 ? `<button data-mvday="${esc(x.id)}" data-delta="-1" title="전날로 이동">‹ 전날</button>` : ''}
+                ${k > 0 ? `<button data-mvord="${esc(x.id)}" data-dir="-1" title="위로">↑</button>` : ''}
+                ${k < its.length - 1 ? `<button data-mvord="${esc(x.id)}" data-dir="1" title="아래로">↓</button>` : ''}
+                ${idx >= 0 && idx < range.length - 1 ? `<button data-mvday="${esc(x.id)}" data-delta="1" title="다음날로 이동">다음날 ›</button>` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="add" data-pickplace="${d}">+ 후보지 선택</button>
+            <button class="add" data-add="${d}">+ 직접 추가</button>
+          </div>
         </div>`;
       }).join('')}
     </div>`;
@@ -2277,14 +2488,22 @@ function plan(t, range) {
     const idx = range.indexOf(d);
     const daySpent = costs.filter(c => c.day === d).reduce((s, c) => s + krw(t, c), 0);
     const dayPhotos = files.filter(f => f.kind === 'photo' && f.day === d && !f.itemId);
+    const regs = dayRegs(t, d);
+    const rLabel = regs.join(' → ');
+    const matchCnt = regs.length ? allPlaces.filter(p => regs.includes(p.region)).length : allPlaces.length;
 
     return `<section class="day" id="d${d}" data-daybox="${d}">
-      <div class="day-head">
-        <h2>${idx < 0 ? '기간 밖' : `Day ${idx + 1}`} <span class="sub">${kd(d)}</span></h2>
+      <div class="day-head" style="flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2>${idx < 0 ? '기간 밖' : `Day ${idx + 1}`} <span class="sub">${kd(d)}</span></h2>
+          <button class="reg-pill${rLabel ? '' : ' empty'}" data-dayreg="${d}" title="이 날의 체류·이동 지역 설정">${rLabel ? esc(rLabel) : '+ 지역 지정'}</button>
+        </div>
         ${daySpent > 0 ? `<button class="text-btn day-sum" data-tab="money" title="예산 탭 보기">${won(daySpent)}</button>` : ''}
       </div>
       ${its.map((x, k) => {
         const linkedBook = x.sourceType === 'book' ? active(t.books).find(b => b.id === x.sourceId) : null;
+        const linkedPlace = x.placeId ? allPlaces.find(p => p.id === x.placeId) : null;
+        const closedWd = linkedPlace ? isClosedOn(linkedPlace, d) : '';
         const itemCost = linkedBook ? (+linkedBook.amount > 0 ? krw(t, linkedBook) : 0) : (+x.amount > 0 ? krw(t, x) : 0);
         const itemPhotos = files.filter(f => f.itemId === x.id || (f.id === x.fileId));
         return `<div class="item-wrap" draggable="true" data-dragid="${esc(x.id)}" data-dragday="${d}">
@@ -2294,6 +2513,8 @@ function plan(t, range) {
               <b>
                 ${esc(x.title)}
                 ${x.dur ? `<span class="tag">${esc(x.dur)}</span>` : ''}
+                ${linkedPlace?.region && regs.length > 1 ? `<span class="tag">${esc(linkedPlace.region)}</span>` : ''}
+                ${closedWd ? `<span class="tag todo">${closedWd}요일 정기휴무 주의</span>` : ''}
                 ${linkedBook ? `<span class="tag ${linkedBook.status || 'todo'}">${linkedBook.status === 'done' ? '예약완료' : linkedBook.status === 'doing' ? '예약중' : '예약필요'}</span>` : ''}
                 ${itemCost > 0 ? `<span class="tag">${won(itemCost)}</span>` : ''}
               </b>
@@ -2325,12 +2546,114 @@ function plan(t, range) {
         </div>`;
       }).join('')}
       ${dayPhotos.length ? `<div class="thumb-strip">${dayPhotos.map(f => `<button data-file="${esc(f.id)}"><img data-blob="${esc(f.id)}" alt=""></button>`).join('')}</div>` : ''}
-      <div style="margin-top:10px;display:flex;gap:14px;align-items:center">
-        <button class="add" data-add="${d}">+ 일정 추가</button>
+      <div style="margin-top:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <button class="add" style="color:var(--ink);font-weight:650" data-pickplace="${d}">+ 후보지에서 고르기${matchCnt ? ` (${regs.length ? `${regs.join('·')} ${matchCnt}` : matchCnt})` : ''}</button>
+        <button class="add" data-add="${d}">+ 직접 추가</button>
         <label class="text-btn" style="cursor:pointer;display:inline-flex;align-items:center">+ 사진 첨부<input type="file" data-up="photo" data-upday="${d}" multiple accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
       </div>
     </section>`;
   }).join('');
+}
+
+/* ---------- 2.5 Regional Candidate Places Tab ---------- */
+function places(t, range) {
+  const all = active(t.places);
+  const regs = regionsOf(t);
+  const noRegCnt = all.filter(p => !p.region).length;
+  if (S.placeReg && S.placeReg !== '__none__' && !regs.includes(S.placeReg)) S.placeReg = '';
+
+  const filtered = all.filter(p => {
+    if (S.placeReg === '__none__' && p.region) return false;
+    if (S.placeReg && S.placeReg !== '__none__' && p.region !== S.placeReg) return false;
+    if (S.placeKind && (p.kind || '식당') !== S.placeKind) return false;
+    if (S.placeMust && !p.must) return false;
+    if (S.placeUnsched && placeDays(t, p.id, range).length > 0) return false;
+    return true;
+  }).sort((a, b) => (b.must ? 1 : 0) - (a.must ? 1 : 0));
+
+  const renderPlaceRow = p => {
+    const pDays = placeDays(t, p.id, range);
+    const isFx = p.cur && p.cur !== 'KRW';
+    return `<div class="place-row">
+      <button class="star-btn${p.must ? ' on' : ''}" data-togmust="${esc(p.id)}" title="${p.must ? '꼭 갈 곳 해제' : '꼭 갈 곳으로 표시'}" aria-label="우선순위 별표">${p.must ? '★' : '☆'}</button>
+      <button class="place-main" data-place="${esc(p.id)}">
+        <b>
+          ${esc(p.name)}
+          ${p.must ? '<span class="tag warn">꼭 갈 곳</span>' : ''}
+          <span class="tag">${esc(p.kind || '식당')}</span>
+          ${pDays.map(dl => `<span class="tag done">${esc(dl)}</span>`).join('')}
+        </b>
+        ${(p.hours || p.closedDays?.length || +p.amount > 0) ? `<div class="place-meta">
+          ${p.hours ? `<span>영업 ${esc(p.hours)}</span>` : ''}
+          ${p.closedDays?.length ? `<span style="color:var(--coral)">${esc(p.closedDays.join('·'))}요일 휴무</span>` : ''}
+          ${+p.amount > 0 ? `<span>예상 ${isFx ? `${(+p.amount).toLocaleString()} ${esc(p.cur)} (${won(krw(t, p))})` : won(+p.amount)}</span>` : ''}
+        </div>` : ''}
+        ${p.addr || p.memo ? `<p style="margin:4px 0 0;color:var(--mute);font-size:13px;white-space:pre-wrap">${esc([p.addr, p.memo].filter(Boolean).join(' · '))}</p>` : ''}
+      </button>
+      <div class="place-foot">
+        <button class="mini-btn" style="color:var(--ink);font-weight:650" data-place2plan="${esc(p.id)}">+ 일정에 넣기</button>
+        ${mapLink(p.addr)}
+        ${p.addr ? `<button class="mini-btn" data-copy="${esc(p.addr)}" data-label="주소">복사</button><button class="mini-btn" data-placard="${esc(p.addr)}" data-ptitle="${esc(p.name)}">크게 보기</button>` : ''}
+        ${link(p.url)}
+      </div>
+    </div>`;
+  };
+
+  const groupKeys = S.placeReg === '__none__'
+    ? ['']
+    : S.placeReg
+      ? [S.placeReg]
+      : [...regs.filter(r => filtered.some(p => p.region === r) || !all.length), ...(filtered.some(p => !p.region) ? [''] : [])];
+
+  return `<div class="sec-head" style="margin-bottom:14px">
+    <div>
+      <h2>지역별 후보지 (${all.length})</h2>
+      <span class="sub">가고 싶은 식당·카페·명소를 지역별로 모아두고, 일차별 체류 지역에 맞춰 골라 담으세요</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="mini-btn" data-act="dayregions">일차별 지역 설정</button>
+      <button class="primary-btn" data-act="place">+ 후보지 추가</button>
+    </div>
+  </div>
+
+  <div class="chips" style="margin-bottom:8px">
+    <button class="chip${!S.placeReg ? ' on' : ''}" data-preg="">전체 지역 (${all.length})</button>
+    ${regs.map(r => `<button class="chip${S.placeReg === r ? ' on' : ''}" data-preg="${esc(r)}">${esc(r)} (${all.filter(p => p.region === r).length})</button>`).join('')}
+    ${noRegCnt ? `<button class="chip${S.placeReg === '__none__' ? ' on' : ''}" data-preg="__none__">지역 미지정 (${noRegCnt})</button>` : ''}
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    <div class="seg" style="overflow-x:auto;max-width:100%">
+      <button data-pkind="" class="${!S.placeKind ? 'on' : ''}">전체</button>
+      ${PLACE_KINDS.map(k => `<button data-pkind="${esc(k)}" class="${S.placeKind === k ? 'on' : ''}">${esc(k)}</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="chip${S.placeMust ? ' on' : ''}" style="min-height:28px;font-size:12px" data-pmust="1">★ 꼭 갈 곳</button>
+      <button class="chip${S.placeUnsched ? ' on' : ''}" style="min-height:28px;font-size:12px" data-punsched="1">미배정만</button>
+    </div>
+  </div>
+
+  ${!all.length ? `<div class="panel">
+    <p class="note" style="margin:0 0 10px">아직 저장된 후보지가 없어요. 유튜브나 블로그에서 찾은 맛집·카페·명소를 지역별로 먼저 모아 두면 일정 짜기가 훨씬 편해집니다.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="primary-btn" data-act="place">+ 첫 후보지 저장하기</button>
+      <button class="mini-btn" data-act="dayregions">일차별 체류·이동 지역 먼저 설정하기</button>
+    </div>
+  </div>` : (!filtered.length ? `<div class="panel"><p class="note">선택한 조건에 맞는 후보지가 없어요.</p></div>` : groupKeys.map(reg => {
+    const list = filtered.filter(p => (p.region || '') === reg);
+    if (!list.length && S.placeReg !== reg) return '';
+    const stay = reg ? daysForRegion(t, reg, range) : '';
+    return `<section class="panel">
+      <div class="sec-head" style="margin-bottom:6px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2>${reg ? esc(reg) : '지역 미지정'} <span class="sub">${list.length}</span></h2>
+          ${reg ? (stay ? `<span class="reg-pill">${esc(stay)} 체류</span>` : `<button class="reg-pill empty" data-act="dayregions">+ 일차 연동</button>`) : ''}
+        </div>
+        <button class="text-btn" data-addplace="${esc(reg)}">+ 후보 추가</button>
+      </div>
+      ${list.length ? list.map(renderPlaceRow).join('') : `<p class="note">이 지역에 등록된 후보지가 없습니다.</p>`}
+    </section>`;
+  }).join(''))}`;
 }
 
 /* ---------- 3. Budget & Multi-Currency Expenses Tab ---------- */
@@ -2723,6 +3046,11 @@ function openTrip(t, prefill = {}) {
             el.updated = Date.now();
           }
         }
+        if (x.dayRegions) {
+          const nextDR = {};
+          for (const [dk, rv] of Object.entries(x.dayRegions)) nextDR[shiftDate(dk, delta)] = rv;
+          x.dayRegions = nextDR;
+        }
         toast(`일정 날짜를 ${delta > 0 ? `+${delta}` : delta}일 이동했어요`);
       }
     }
@@ -2805,7 +3133,8 @@ function openItem(t, day, it) {
       cur: curCode,
       rate: rateFor(t, curCode),
       cat: $('#i-cat').value,
-      memo: v('i-memo')
+      memo: v('i-memo'),
+      placeId: it?.placeId || ''
     });
     syncLinkedCost(t, 'item', saved);
     const fInput = $('#i-files');
@@ -2818,6 +3147,372 @@ function openItem(t, day, it) {
     touch(t);
   },
   dropSub(t, 'items', it, deletedItem => syncLinkedCost(t, 'item', deletedItem)));
+}
+
+/* 2.5 Regional Candidate Place Modals & Day-Region Planner */
+function openPlace(t, p, defaultReg = '') {
+  const regs = regionsOf(t);
+  const cats = catsOf(t);
+  const initReg = p ? (p.region || '') : (defaultReg || (S.placeReg && S.placeReg !== '__none__' ? S.placeReg : regs[0] || ''));
+  const initKind = p?.kind || '식당';
+  const initCat = p?.cat || PLACE_TO_CAT[initKind] || '음식';
+  const closed = p?.closedDays || [];
+
+  openDlg(`<h3>${p ? '후보지 수정' : '후보지 추가'}</h3>
+    <label>식당 · 명소 이름<input id="pl-name" required maxlength="80" value="${esc(p?.name || '')}" placeholder="예: 세븐힐즈 레스토랑 / 아야 소피아"></label>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)">
+      <input id="pl-must" type="checkbox" ${p?.must ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--ink)">
+      <span>★ 꼭 갈 곳으로 표시 (우선순위 상단 노출)</span>
+    </label>
+    <div class="two">
+      <label>지역 · 도시
+        <input id="pl-reg" list="pl-reg-dl" maxlength="40" value="${esc(initReg)}" placeholder="예: 이스탄불">
+        <datalist id="pl-reg-dl">${regs.map(r => `<option value="${esc(r)}">`).join('')}</datalist>
+      </label>
+      <label>분류${sel('pl-kind', PLACE_KINDS, initKind)}</label>
+    </div>
+    ${regs.length ? `<div class="chips" style="margin:-4px 0 0">${regs.map(r => `<button type="button" class="chip" style="min-height:26px;font-size:12px" data-fillreg="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
+    <div class="two">
+      <label>영업시간 (선택)<input id="pl-hours" maxlength="60" value="${esc(p?.hours || '')}" placeholder="예: 09:00 - 22:00"></label>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:5px">정기휴무 요일 (복수 선택)</div>
+        <div class="wd-opts">
+          ${[...'일월화수목금토'].map(w => `<label><input type="checkbox" name="plclosed" value="${w}" ${closed.includes(w) ? 'checked' : ''}>${w}</label>`).join('')}
+        </div>
+      </div>
+    </div>
+    <label>구글맵 주소 · 장소 검색어<input id="pl-addr" maxlength="120" value="${esc(p?.addr || '')}" placeholder="현지 주소 또는 구글맵 검색어"></label>
+    <label>참고 링크 (구글맵 · 블로그 · 유튜브 등)<input id="pl-url" type="url" value="${esc(p?.url || '')}" placeholder="https://"></label>
+    <div class="sub-box">
+      <div class="sub-box-title"><span>예상 비용 (일정표에 넣을 때 예산에 자동 합산)</span></div>
+      <div class="three">
+        <label>금액<input id="pl-amt" inputmode="decimal" value="${esc(p?.amount || '')}" placeholder="0"></label>
+        <label>통화<select id="pl-cur">${curOptionsHtml(t, p?.cur)}</select></label>
+        <label>지출 분류${sel('pl-cat', cats, initCat)}</label>
+      </div>
+    </div>
+    <label>메모 (대표 메뉴 · 팁 · 입장료 등)<textarea id="pl-memo" rows="2" maxlength="500" placeholder="예: 루프탑 전망 최고, 카이막+차이 추천">${esc(p?.memo || '')}</textarea></label>`,
+  () => {
+    const name = v('pl-name');
+    if (!name) return '장소 이름을 적어 주세요.';
+    const curCode = $('#pl-cur').value;
+    const reg = v('pl-reg');
+    if (reg && !(t.extraRegions || []).includes(reg)) {
+      t.extraRegions = [...new Set([...(t.extraRegions || []), reg])];
+    }
+    upsertSub(t, 'places', p, {
+      name,
+      region: reg,
+      kind: $('#pl-kind').value,
+      must: $('#pl-must').checked,
+      hours: v('pl-hours'),
+      closedDays: [...df.querySelectorAll('[name=plclosed]:checked')].map(i => i.value),
+      addr: v('pl-addr'),
+      url: v('pl-url'),
+      amount: num('pl-amt') || 0,
+      cur: curCode,
+      rate: rateFor(t, curCode),
+      cat: $('#pl-cat').value,
+      memo: v('pl-memo')
+    });
+    touch(t);
+    toast(p ? '후보지가 수정되었어요' : '후보지가 저장되었어요');
+  },
+  dropSub(t, 'places', p));
+
+  const kindSel = $('#pl-kind'), catSel = $('#pl-cat');
+  let catTouched = false;
+  catSel?.addEventListener('change', () => { catTouched = true; });
+  kindSel?.addEventListener('change', () => {
+    if (!catTouched && PLACE_TO_CAT[kindSel.value]) catSel.value = PLACE_TO_CAT[kindSel.value];
+  });
+  df.querySelectorAll('[data-fillreg]').forEach(btn => {
+    btn.onclick = () => { $('#pl-reg').value = btn.dataset.fillreg; };
+  });
+}
+
+function openDayRegions(t, focusDay = '') {
+  const range = days(t.start, t.end);
+  let regPool = [...regionsOf(t)];
+  const draft = {};
+  for (const d of range) draft[d] = [...dayRegs(t, d)];
+
+  const paintDR = () => {
+    const body = $('#dr-body');
+    if (!body) return;
+    body.innerHTML = `
+      <div class="sub-box">
+        <div class="sub-box-title"><span>1. 여행할 도시 · 지역 목록</span></div>
+        <div style="display:flex;gap:6px">
+          <input id="dr-new" maxlength="30" placeholder="지역 추가 (예: 이스탄불, 카파도키아, 안탈리아)">
+          <button type="button" class="mini-btn" id="dr-add" style="min-height:38px;padding:0 12px;flex:none">+ 추가</button>
+        </div>
+        ${regPool.length ? `<div class="opts">${regPool.map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>` : '<p class="note" style="margin:0">먼저 위 입력칸에 방문할 도시·지역을 추가해 주세요. (쉼표로 여러 곳 동시 입력 가능)</p>'}
+      </div>
+      ${regPool.length ? `<div class="sub-box">
+        <div class="sub-box-title"><span>2. 연박 구간 한 번에 지정</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <select id="dr-s" style="flex:1;min-width:92px">${range.map((d, i) => `<option value="${i}">${i + 1}일차 (${md(d)})</option>`).join('')}</select>
+          <span class="sub">~</span>
+          <select id="dr-e" style="flex:1;min-width:92px">${range.map((d, i) => `<option value="${i}" ${i === Math.min(2, range.length - 1) ? 'selected' : ''}>${i + 1}일차 (${md(d)})</option>`).join('')}</select>
+          <select id="dr-r" style="flex:1.2;min-width:105px">${regPool.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select>
+          <button type="button" class="primary-btn" id="dr-range-btn" style="min-height:38px">구간 적용</button>
+        </div>
+      </div>` : ''}
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+          <span style="font-size:13px;font-weight:650">3. 일차별 체류 · 이동 지역</span>
+          <span class="sub" style="font-size:11.5px">이동일은 2개 이상 순서대로 선택 (예: 이스탄불 → 카파도키아)</span>
+        </div>
+        ${range.map((d, i) => {
+          const selRegs = draft[d] || [];
+          return `<div class="dayreg-row" id="dr-row-${d}">
+            <div>
+              <b style="font-size:13.5px">Day ${i + 1}</b>
+              <div class="sub" style="font-size:11.5px">${md(d)}(${WD[pd(d).getDay()]})</div>
+              ${selRegs.length ? `<div style="font-size:11.5px;font-weight:650;color:var(--ink);margin-top:2px">${esc(selRegs.join(' → '))}</div>` : ''}
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+              ${regPool.length ? regPool.map(r => {
+                const ord = selRegs.indexOf(r);
+                return `<button type="button" class="reg-toggle${ord >= 0 ? ' on' : ''}" data-drday="${d}" data-drreg="${esc(r)}">${ord >= 0 && selRegs.length > 1 ? `${ord + 1}. ` : ''}${esc(r)}</button>`;
+              }).join('') : '<span class="sub">위에서 지역을 먼저 추가해 주세요</span>'}
+              ${selRegs.length ? `<button type="button" class="x" data-drclear="${d}" title="초기화">✕</button>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+
+    const addRegFn = () => {
+      const raw = v('dr-new');
+      if (!raw) return;
+      for (const part of parseCities(raw)) {
+        if (!regPool.includes(part)) regPool.push(part);
+      }
+      paintDR();
+      $('#dr-new')?.focus();
+    };
+    $('#dr-add')?.addEventListener('click', addRegFn);
+    $('#dr-new')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addRegFn(); }
+    });
+    $('#dr-range-btn')?.addEventListener('click', () => {
+      const s = +$('#dr-s').value, eIdx = +$('#dr-e').value, r = $('#dr-r').value;
+      const [lo, hi] = s <= eIdx ? [s, eIdx] : [eIdx, s];
+      for (let k = lo; k <= hi; k++) {
+        const d = range[k];
+        if (!draft[d].includes(r)) draft[d].push(r);
+      }
+      paintDR();
+    });
+    body.querySelectorAll('[data-drday]').forEach(btn => {
+      btn.onclick = () => {
+        const d = btn.dataset.drday, r = btn.dataset.drreg;
+        const arr = draft[d] || [];
+        const idx = arr.indexOf(r);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(r);
+        draft[d] = arr;
+        paintDR();
+      };
+    });
+    body.querySelectorAll('[data-drclear]').forEach(btn => {
+      btn.onclick = () => { draft[btn.dataset.drclear] = []; paintDR(); };
+    });
+  };
+
+  openDlg(`<h3>일차별 체류 · 이동 지역 설정</h3><div id="dr-body" class="f"></div>`,
+  () => {
+    const clean = {};
+    for (const [d, arr] of Object.entries(draft)) {
+      if (arr && arr.length) clean[d] = arr;
+    }
+    t.dayRegions = clean;
+    t.extraRegions = regPool;
+    touch(t);
+    toast('일차별 지역 동선이 반영되었어요');
+  });
+
+  paintDR();
+  if (focusDay) setTimeout(() => document.getElementById('dr-row-' + focusDay)?.scrollIntoView({ block: 'center' }), 40);
+}
+
+function openPickPlaces(t, day) {
+  const range = days(t.start, t.end);
+  const idx = range.indexOf(day);
+  const dRegs = dayRegs(t, day);
+  const all = active(t.places);
+  let scope = dRegs.length ? 'day' : 'all';
+  let kindF = '';
+  const picked = new Map(); // placeId -> timeString
+
+  const paintPicker = () => {
+    const box = $('#pk-body');
+    if (!box) return;
+    const list = all.filter(p => {
+      if (scope === 'day' && dRegs.length && !dRegs.includes(p.region)) return false;
+      if (kindF && (p.kind || '식당') !== kindF) return false;
+      return true;
+    }).sort((a, b) => (b.must ? 1 : 0) - (a.must ? 1 : 0));
+
+    box.innerHTML = `
+      ${dRegs.length ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="seg">
+          <button type="button" data-pkscope="day" class="${scope === 'day' ? 'on' : ''}">${esc(dRegs.join(' · '))} (${all.filter(p => dRegs.includes(p.region)).length})</button>
+          <button type="button" data-pkscope="all" class="${scope === 'all' ? 'on' : ''}">전체 지역 (${all.length})</button>
+        </div>
+        <button type="button" class="text-btn" id="pk-editreg" style="font-size:12px">지역 변경</button>
+      </div>` : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="sub">이 날의 체류 지역을 지정하면 해당 지역 후보지만 자동 필터링됩니다.</span>
+        <button type="button" class="mini-btn" id="pk-editreg">+ 지역 지정</button>
+      </div>`}
+      <div class="seg" style="overflow-x:auto;max-width:100%">
+        <button type="button" data-pkkind="" class="${!kindF ? 'on' : ''}">전체</button>
+        ${PLACE_KINDS.map(k => `<button type="button" data-pkkind="${esc(k)}" class="${kindF === k ? 'on' : ''}">${esc(k)}</button>`).join('')}
+      </div>
+      <div style="max-height:46dvh;overflow-y:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+        ${list.length ? list.map(p => {
+          const checked = picked.has(p.id);
+          const pDays = placeDays(t, p.id, range);
+          const closedW = isClosedOn(p, day);
+          return `<div class="pick-row">
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:500">
+              <input type="checkbox" data-pkchk="${esc(p.id)}" ${checked ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;accent-color:var(--ink)">
+              <span>
+                <b style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:14.5px;color:var(--ink)">
+                  ${esc(p.name)}
+                  ${p.must ? '<span class="tag warn">★ 꼭 갈 곳</span>' : ''}
+                  <span class="tag">${esc(p.kind || '식당')}</span>
+                  ${scope === 'all' && p.region ? `<span class="tag">${esc(p.region)}</span>` : ''}
+                  ${pDays.map(dl => `<span class="tag done">${esc(dl)}</span>`).join('')}
+                  ${closedW ? `<span class="tag todo">${closedW}요일 휴무 주의</span>` : ''}
+                </b>
+                <small class="sub" style="display:block;margin-top:2px">
+                  ${[p.hours ? `영업 ${p.hours}` : '', +p.amount > 0 ? `예상 ${won(krw(t, p))}` : '', p.memo || ''].filter(Boolean).join(' · ')}
+                </small>
+              </span>
+            </label>
+            <input type="time" data-pktime="${esc(p.id)}" value="${esc(picked.get(p.id) || '')}" aria-label="방문 시간">
+          </div>`;
+        }).join('') : `<p class="note" style="padding:14px 4px">조건에 맞는 후보지가 없어요. 아래 버튼으로 새 후보지를 바로 등록할 수 있습니다.</p>`}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button type="button" class="text-btn" id="pk-newplace">+ 새 후보지 등록하기</button>
+        <span class="sub">${picked.size ? `${picked.size}곳 선택됨` : ''}</span>
+      </div>`;
+
+    box.querySelectorAll('[data-pkscope]').forEach(b => { b.onclick = () => { scope = b.dataset.pkscope; paintPicker(); }; });
+    box.querySelectorAll('[data-pkkind]').forEach(b => { b.onclick = () => { kindF = b.dataset.pkkind; paintPicker(); }; });
+    box.querySelectorAll('[data-pkchk]').forEach(chk => {
+      chk.onchange = () => {
+        const pid = chk.dataset.pkchk;
+        const tm = box.querySelector(`[data-pktime="${pid}"]`)?.value || '';
+        if (chk.checked) picked.set(pid, tm);
+        else picked.delete(pid);
+        paintPicker();
+      };
+    });
+    box.querySelectorAll('[data-pktime]').forEach(inp => {
+      inp.onchange = () => {
+        const pid = inp.dataset.pktime;
+        if (inp.value || picked.has(pid)) {
+          picked.set(pid, inp.value);
+          paintPicker();
+        }
+      };
+    });
+    $('#pk-editreg')?.addEventListener('click', () => { dlg.close(); openDayRegions(t, day); });
+    $('#pk-newplace')?.addEventListener('click', () => { dlg.close(); openPlace(t, null, dRegs[0] || ''); });
+  };
+
+  openDlg(`<h3>${idx >= 0 ? `${idx + 1}일차` : kd(day)} · 후보지에서 고르기</h3><div id="pk-body" class="f"></div>`,
+  () => {
+    if (!picked.size) return '일정에 추가할 후보지를 하나 이상 선택해 주세요.';
+    for (const [pid, timeVal] of picked) {
+      const p = all.find(x => x.id === pid);
+      if (!p) continue;
+      const curCode = p.cur || t.cur || 'KRW';
+      const saved = upsertSub(t, 'items', null, {
+        title: p.name,
+        day,
+        time: timeVal || '',
+        dur: '',
+        url: p.url || '',
+        addr: p.addr || '',
+        amount: +p.amount || 0,
+        cur: curCode,
+        rate: +p.rate > 0 ? +p.rate : rateFor(t, curCode),
+        cat: p.cat || PLACE_TO_CAT[p.kind] || '관광',
+        memo: [p.hours ? `영업 ${p.hours}` : '', p.memo || ''].filter(Boolean).join(' · '),
+        placeId: p.id
+      });
+      syncLinkedCost(t, 'item', saved);
+    }
+    touch(t);
+    toast(`${picked.size}곳을 ${idx >= 0 ? `${idx + 1}일차` : ''} 일정에 추가했어요`);
+  });
+
+  paintPicker();
+}
+
+function openPlaceToPlan(t, p) {
+  if (!p) return;
+  const range = days(t.start, t.end);
+  const matchOpen = range.find(d => p.region && dayRegs(t, d).includes(p.region) && !isClosedOn(p, d));
+  const matchAny = range.find(d => p.region && dayRegs(t, d).includes(p.region));
+  const defDay = matchOpen || matchAny || (range.includes(today) ? today : range[0] || t.start);
+
+  const opts = range.map((d, i) => {
+    const regs = dayRegs(t, d);
+    const isMatch = p.region && regs.includes(p.region);
+    const closedW = isClosedOn(p, d);
+    const already = active(t.items).some(it => it.placeId === p.id && it.day === d);
+    const label = `${isMatch ? '★ ' : ''}${i + 1}일차 · ${kd(d)}${regs.length ? ` [${regs.join('→')}]` : ''}${closedW ? ` · ${closedW}요일 휴무 주의` : ''}${already ? ' (포함됨)' : ''}`;
+    return `<option value="${d}" ${d === defDay ? 'selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+
+  openDlg(`<h3>일정표에 넣기</h3>
+    <p class="note" style="margin:-4px 0 2px"><b>${esc(p.name)}</b>${p.region ? ` · ${esc(p.region)}` : ''}${p.closedDays?.length ? ` (${esc(p.closedDays.join('·'))}요일 정기휴무)` : ''}</p>
+    <label>방문할 일차 선택 (${p.region ? `'${esc(p.region)}' 체류일에 ★ 표시` : '날짜 선택'})<select id="p2p-day">${opts}</select></label>
+    <div id="p2p-warn" class="note" style="color:var(--coral);margin:-4px 0 0"></div>
+    <div class="two">
+      <label>방문 시간 (선택)<input id="p2p-time" type="time"></label>
+      <label>예상 소요 시간${sel('p2p-dur', DUR, '')}</label>
+    </div>
+    <div class="two">
+      <label>예상 비용 (${esc(p.cur || t.cur || 'KRW')})<input id="p2p-amt" inputmode="decimal" value="${esc(p.amount || '')}" placeholder="0"></label>
+      <label>지출 분류${sel('p2p-cat', catsOf(t), p.cat || PLACE_TO_CAT[p.kind] || '관광')}</label>
+    </div>`,
+  () => {
+    const d = $('#p2p-day').value;
+    const idx = range.indexOf(d);
+    const curCode = p.cur || t.cur || 'KRW';
+    const saved = upsertSub(t, 'items', null, {
+      title: p.name,
+      day: d,
+      time: $('#p2p-time').value,
+      dur: $('#p2p-dur').value,
+      url: p.url || '',
+      addr: p.addr || '',
+      amount: num('p2p-amt') || 0,
+      cur: curCode,
+      rate: +p.rate > 0 ? +p.rate : rateFor(t, curCode),
+      cat: $('#p2p-cat').value,
+      memo: [p.hours ? `영업 ${p.hours}` : '', p.memo || ''].filter(Boolean).join(' · '),
+      placeId: p.id
+    });
+    syncLinkedCost(t, 'item', saved);
+    touch(t);
+    toast(`${idx >= 0 ? `${idx + 1}일차` : kd(d)} 일정에 추가되었어요`);
+  });
+
+  const daySel = $('#p2p-day'), warnEl = $('#p2p-warn');
+  const checkWarn = () => {
+    const cw = isClosedOn(p, daySel.value);
+    warnEl.textContent = cw ? `주의: 선택한 날짜는 ${cw}요일로, 이 장소의 정기휴무일입니다.` : '';
+  };
+  daySel?.addEventListener('change', checkWarn);
+  checkWarn();
 }
 
 /* 3. Booking Create / Edit */
@@ -3056,10 +3751,11 @@ function openQuickAdd(t, mode = 'cost') {
   const defCur = t.cur && t.cur !== 'KRW' ? t.cur : 'KRW';
 
   const renderQuickForm = qMode => {
-    const switcher = `<div class="seg" style="width:100%;display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:4px">
+    const switcher = `<div class="seg" style="width:100%;display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:4px">
       <button type="button" data-qmode="cost" class="${qMode === 'cost' ? 'on' : ''}">지출</button>
       <button type="button" data-qmode="item" class="${qMode === 'item' ? 'on' : ''}">일정</button>
-      <button type="button" data-qmode="photo" class="${qMode === 'photo' ? 'on' : ''}">사진·서류</button>
+      <button type="button" data-qmode="place" class="${qMode === 'place' ? 'on' : ''}">후보지</button>
+      <button type="button" data-qmode="photo" class="${qMode === 'photo' ? 'on' : ''}">사진</button>
       <button type="button" data-qmode="log" class="${qMode === 'log' ? 'on' : ''}">기록</button>
     </div>`;
 
@@ -3118,6 +3814,38 @@ function openQuickAdd(t, mode = 'cost') {
         touch(t);
         toast('일정이 추가되었어요');
       });
+      setTimeout(() => $('#q-title')?.focus(), 40);
+    } else if (qMode === 'place') {
+      const regs = regionsOf(t);
+      const defReg = dayRegs(t, defDay)[0] || (S.placeReg && S.placeReg !== '__none__' ? S.placeReg : regs[0] || '');
+      openDlg(`<h3>빠른 후보지 저장</h3>${switcher}
+        <label>식당 · 명소 이름<input id="q-title" required maxlength="80" placeholder="예: 아야 소피아 / 세븐힐즈 레스토랑"></label>
+        <div class="two">
+          <label>지역 · 도시<input id="q-reg" list="q-reg-dl" maxlength="40" value="${esc(defReg)}" placeholder="예: 이스탄불"><datalist id="q-reg-dl">${regs.map(r => `<option value="${esc(r)}">`).join('')}</datalist></label>
+          <label>분류${sel('q-kind', PLACE_KINDS, '식당')}</label>
+        </div>
+        ${regs.length ? `<div class="chips" style="margin:-4px 0 0">${regs.map(r => `<button type="button" class="chip" style="min-height:26px;font-size:12px" data-qfillreg="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
+        <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)">
+          <input id="q-must" type="checkbox" style="width:18px;height:18px;accent-color:var(--ink)"><span>★ 꼭 갈 곳</span>
+        </label>
+        <div class="two">
+          <label>예상 비용 (선택)<input id="q-amt" inputmode="decimal" placeholder="0 (${defCur})"></label>
+          <label>메모 (선택)<input id="q-memo" maxlength="200" placeholder="대표 메뉴 · 팁"></label>
+        </div>
+        <p class="note" style="margin:0">영업시간·휴무일·지도 링크는 후보지 탭에서 이어서 입력할 수 있어요.</p>`,
+      () => {
+        const name = v('q-title');
+        if (!name) return '장소 이름을 적어 주세요.';
+        const reg = v('q-reg'), kind = $('#q-kind').value;
+        if (reg && !(t.extraRegions || []).includes(reg)) t.extraRegions = [...new Set([...(t.extraRegions || []), reg])];
+        upsertSub(t, 'places', null, {
+          name, region: reg, kind, must: $('#q-must').checked, hours: '', closedDays: [], addr: '', url: '',
+          amount: num('q-amt') || 0, cur: defCur, rate: rateFor(t, defCur), cat: PLACE_TO_CAT[kind] || cats[0], memo: v('q-memo')
+        });
+        touch(t);
+        toast(`${reg ? reg + ' · ' : ''}후보지에 저장했어요`);
+      });
+      df.querySelectorAll('[data-qfillreg]').forEach(btn => { btn.onclick = () => { $('#q-reg').value = btn.dataset.qfillreg; }; });
       setTimeout(() => $('#q-title')?.focus(), 40);
     } else if (qMode === 'photo') {
       openDlg(`<h3>빠른 사진 · 서류 등록</h3>${switcher}
@@ -3332,7 +4060,7 @@ function createDemoTrip() {
     end: d3,
     country: '대한민국',
     region: '국내',
-    cities: '충남 보령시 · 대천해수욕장',
+    cities: '대천해수욕장 · 예산',
     purpose: ['부모님효도', '힐링', '맛집투어'],
     budget: 700000,
     cur: 'KRW',
@@ -3362,6 +4090,18 @@ function createDemoTrip() {
 
   const i1 = { id: uid(), title: '오양손칼국수 점심', day: d1, time: '12:30', dur: '1시간', addr: '충남 보령시 동현로 25', amount: 46000, cur: 'KRW', rate: 1, cat: '음식', memo: '바지락 칼국수 + 만두', updated: Date.now() };
   const i2 = { id: uid(), title: '대천 스카이바이크', day: d2, time: '10:30', dur: '1시간', addr: '충남 보령시 해수욕장10길 75', amount: 30000, cur: 'KRW', rate: 1, cat: '액티비티', memo: '4인 탑승 추천', updated: Date.now() };
+
+  t.dayRegions = { [d1]: ['대천해수욕장'], [d2]: ['대천해수욕장'], [d3]: ['대천해수욕장', '예산'] };
+  const P = (o) => ({ id: uid(), hours: '', closedDays: [], addr: '', url: '', amount: 0, cur: 'KRW', rate: 1, memo: '', must: false, updated: Date.now(), ...o });
+  const p1 = P({ name: '오양손칼국수', region: '대천해수욕장', kind: '식당', must: true, hours: '10:00 - 20:00', addr: '충남 보령시 동현로 25', amount: 46000, cat: '음식', memo: '바지락 칼국수 + 만두' });
+  const p2 = P({ name: '대천 스카이바이크', region: '대천해수욕장', kind: '관광명소', must: true, hours: '09:00 - 18:00', addr: '충남 보령시 해수욕장10길 75', amount: 30000, cat: '액티비티', memo: '온라인 사전예약' });
+  const p3 = P({ name: '대천해수욕장 머드광장 산책', region: '대천해수욕장', kind: '관광명소', addr: '대천해수욕장 머드광장', cat: '관광', memo: '해질녘 산책 추천' });
+  const p4 = P({ name: '바다뷰 오션 카페', region: '대천해수욕장', kind: '카페', hours: '11:00 - 21:00', closedDays: [WD[pd(d2).getDay()]], amount: 24000, cat: '음식', memo: '루프탑 좌석 · 정기휴무 확인' });
+  const p5 = P({ name: '예산상설시장 국밥', region: '예산', kind: '식당', must: true, hours: '10:00 - 19:00', closedDays: ['월'], addr: '충남 예산군 예산읍 예산시장', amount: 36000, cat: '음식', memo: '돌아오는 길 점심' });
+  const p6 = P({ name: '수덕사', region: '예산', kind: '관광명소', hours: '08:00 - 18:00', addr: '충남 예산군 덕산면 수덕사안길 79', amount: 12000, cat: '관광', memo: '부모님 걷기 편한 코스' });
+  t.places = [p1, p2, p3, p4, p5, p6];
+  i1.placeId = p1.id;
+  i2.placeId = p2.id;
   t.items.push(i1, i2);
   syncLinkedCost(t, 'item', i1);
   syncLinkedCost(t, 'item', i2);
@@ -3390,14 +4130,14 @@ function createDemoTrip() {
 /* ---------- Event Delegation ---------- */
 const findSub = (t, k, id) => active(t?.[k]).find(x => x.id === id);
 
-$('#fab').onclick = () => { const t = cur(); if (t) openQuickAdd(t, S.tab === 'plan' ? 'item' : S.tab === 'files' ? 'photo' : S.tab === 'log' ? 'log' : 'cost'); };
+$('#fab').onclick = () => { const t = cur(); if (t) openQuickAdd(t, S.tab === 'plan' ? 'item' : S.tab === 'places' ? 'place' : S.tab === 'files' ? 'photo' : S.tab === 'log' ? 'log' : 'cost'); };
 
 $('#app').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   const t = cur(), d = b.dataset;
 
-  if ('trip' in d) { S.cur = d.trip || null; S.catFilter = ''; S.photoDay = ''; if (t?.id !== S.cur) S.tab = 'overview'; render(); scrollTo(0, 0); }
+  if ('trip' in d) { S.cur = d.trip || null; S.catFilter = ''; S.photoDay = ''; S.placeReg = ''; S.placeKind = ''; if (t?.id !== S.cur) S.tab = 'overview'; render(); scrollTo(0, 0); }
   else if (d.tab) { S.tab = d.tab; render(); }
   else if (d.hview) { S.homeView = d.hview; render(); }
   else if (d.cal) { S.calMonth = d.cal; render(); }
@@ -3419,6 +4159,21 @@ $('#app').addEventListener('click', e => {
   else if (d.act === 'book') openBook(t);
   else if (d.act === 'shop') openShop(t);
   else if (d.act === 'log') openLog(t);
+  else if (d.act === 'place') openPlace(t);
+  else if (d.act === 'dayregions') openDayRegions(t);
+  else if (d.dayreg) openDayRegions(t, d.dayreg);
+  else if ('pickplace' in d) { const rg = days(t.start, t.end); openPickPlaces(t, d.pickplace || (rg.includes(today) ? today : rg[0] || '')); }
+  else if ('preg' in d) { S.placeReg = d.preg; render(); }
+  else if ('pkind' in d) { S.placeKind = d.pkind; render(); }
+  else if (d.pmust) { S.placeMust = !S.placeMust; render(); }
+  else if (d.punsched) { S.placeUnsched = !S.placeUnsched; render(); }
+  else if (d.togmust) {
+    const p = findSub(t, 'places', d.togmust);
+    if (p) { p.must = !p.must; p.updated = Date.now(); touch(t); }
+  }
+  else if (d.place) openPlace(t, findSub(t, 'places', d.place));
+  else if ('addplace' in d) openPlace(t, null, d.addplace);
+  else if (d.place2plan) { const p = findSub(t, 'places', d.place2plan); if (p) openPlaceToPlan(t, p); }
   else if (d.act === 'uncheck') { active(t.checks).forEach(c => { c.done = false; c.updated = Date.now(); }); touch(t); }
   else if (d.act === 'packpreset') {
     const have = new Set(active(t.checks).map(c => c.text));
