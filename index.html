@@ -746,6 +746,12 @@
     .row:hover { background: var(--surface-subtle); }
     .t { font-weight: 650; font-size: 14.5px; white-space: nowrap; color: var(--ink); padding-top: 1px; }
     .t.no { color: var(--mute); font-size: 12.5px; font-weight: 500; }
+    .t-end { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); }
+    .t-zone { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--mute); letter-spacing: .02em; }
+    .t-zone.kst { color: var(--coral); }
+    .tz-row { display: flex; gap: 6px; }
+    .tz-row input { flex: 1; min-width: 0; }
+    .tz-row .tz-sel { flex: none; width: auto; padding-inline: 8px; }
     .row-main b {
       display: flex;
       flex-wrap: wrap;
@@ -1679,6 +1685,24 @@ const metaCfg = () => {
 };
 const catsOf = t => [...new Set([...(metaCfg().cats || DEFAULT_CATS), ...active(t?.costs).map(c => c.cat).filter(Boolean)])];
 const catLabel = c => c;
+/* 시간: 시작~끝, 해외여행이면 각각 한국/현지 표시 (환산은 하지 않음) */
+const overseas = t => t?.region === '해외' || (!!t?.country && t.country !== '대한민국');
+const TZL = { kst: '한국', local: '현지' };
+const timeFields = (t, pre, x) => {
+  const tz = (id, val) => overseas(t) ? `<select id="${id}" class="tz-sel" aria-label="기준 시간">${['local', 'kst'].map(k => `<option value="${k}" ${(val || 'local') === k ? 'selected' : ''}>${TZL[k]}</option>`).join('')}</select>` : '';
+  return `<div class="${overseas(t) ? 'f' : 'two'}">
+    <label>시작 시간<span class="tz-row"><input id="${pre}-time" type="time" value="${esc(x?.time || '')}">${tz(pre + '-tz', x?.tz)}</span></label>
+    <label>끝나는 시간<span class="tz-row"><input id="${pre}-endt" type="time" value="${esc(x?.endTime || '')}">${tz(pre + '-etz', x?.endTz || x?.tz)}</span></label>
+  </div>`;
+};
+const readTimes = pre => ({ time: $('#' + pre + '-time')?.value || '', endTime: $('#' + pre + '-endt')?.value || '', tz: $('#' + pre + '-tz')?.value || '', endTz: $('#' + pre + '-etz')?.value || '' });
+/* 일정 줄 왼쪽 시간 칸: 09:40 / ~11:50 / 한국→현지 */
+const timeCell = (t, x) => {
+  if (!x.time) return `<span class="t no">${x.endTime ? `~${esc(x.endTime)}` : '미정'}</span>`;
+  const os = overseas(t), a = TZL[x.tz || 'local'], b = TZL[x.endTz || x.tz || 'local'];
+  const zone = os ? (x.endTime && a !== b ? `${a}→${b}` : a) : '';
+  return `<span class="t">${esc(x.time)}${x.endTime ? `<small class="t-end">~${esc(x.endTime)}</small>` : ''}${zone ? `<small class="t-zone${x.tz === 'kst' || x.endTz === 'kst' ? ' kst' : ''}">${zone}</small>` : ''}</span>`;
+};
 
 /* Regional & Candidate Helpers */
 const parseCities = str => String(str || '').split(/[,·/→]+/).map(s => s.trim()).filter(Boolean);
@@ -1791,6 +1815,9 @@ function syncBookToPlan(t, b) {
     title: b.title,
     day: b.day,
     time: b.time || '',
+    endTime: b.endTime || '',
+    tz: b.tz || '',
+    endTz: b.endTz || '',
     dur: b.dur || '',
     url: b.url || '',
     addr: b.addr || '',
@@ -2347,7 +2374,7 @@ function overview(t, range) {
         <button class="text-btn" data-tab="plan">전체 일정 ›</button>
       </div>
       ${focusItems.length ? focusItems.slice(0, 5).map(x => `<button class="row" data-item="${esc(x.id)}">
-        <span class="t${x.time ? '' : ' no'}">${x.time ? esc(x.time) : '미정'}</span>
+        ${timeCell(t, x)}
         <span class="row-main">
           <b>${esc(x.title)}${+x.amount > 0 ? ` <span class="tag">${won(krw(t, x))}</span>` : ''}</b>
           ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
@@ -2466,7 +2493,7 @@ function plan(t, range) {
             return `<div class="board-card">
               <button class="row" style="grid-template-columns:1fr;padding:0" data-item="${esc(x.id)}">
                 <span class="row-main">
-                  <b>${x.time ? `<span class="t" style="font-size:13px">${esc(x.time)}</span> ` : ''}${esc(x.title)}${closedWd ? ` <span class="tag todo">${closedWd}요일 휴무 주의</span>` : ''}</b>
+                  <b>${x.time ? `<span class="t" style="font-size:13px">${esc(x.time)}${x.endTime ? `~${esc(x.endTime)}` : ''}${overseas(t) ? ` <small class="t-zone${x.tz === 'kst' ? ' kst' : ''}" style="display:inline">${TZL[x.tz || 'local']}</small>` : ''}</span> ` : ''}${esc(x.title)}${closedWd ? ` <span class="tag todo">${closedWd}요일 휴무 주의</span>` : ''}</b>
                   ${+x.amount > 0 ? `<p style="color:var(--ink);font-weight:600">${won(krw(t, x))} · ${esc(x.cat || '기타 비용')}</p>` : ''}
                   ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
                 </span>
@@ -2513,7 +2540,7 @@ function plan(t, range) {
         const itemPhotos = files.filter(f => f.itemId === x.id || (f.id === x.fileId));
         return `<div class="item-wrap" draggable="true" data-dragid="${esc(x.id)}" data-dragday="${d}">
           <button class="row" data-item="${esc(x.id)}">
-            <span class="t${x.time ? '' : ' no'}">${x.time ? esc(x.time) : '미정'}</span>
+            ${timeCell(t, x)}
             <span class="row-main">
               <b>
                 ${esc(x.title)}
@@ -3096,14 +3123,9 @@ function openItem(t, day, it) {
   const cats = catsOf(t);
   openDlg(`<h3>${it ? '일정 수정' : '일정 추가'}</h3>
     <label>장소 · 할 일<input id="i-title" required maxlength="80" value="${esc(it?.title || '')}" placeholder="예: 카파도키아 벌룬 투어"></label>
-    <div class="two">
-      <label>날짜<select id="i-day">${dayOpts(t, it?.day || day)}</select></label>
-      <label>시간 (미정 가능)<input id="i-time" type="time" value="${esc(it?.time || '')}"></label>
-    </div>
-    <div class="two">
-      <label>예상 소요 시간${sel('i-dur', DUR, it?.dur || '')}</label>
-      <label>링크 (선택)<input id="i-url" type="url" value="${esc(it?.url || '')}" placeholder="https://"></label>
-    </div>
+    <label>날짜<select id="i-day">${dayOpts(t, it?.day || day)}</select></label>
+    ${timeFields(t, 'i', it)}
+    <label>링크 (선택)<input id="i-url" type="url" value="${esc(it?.url || '')}" placeholder="https://"></label>
     <label>주소 · 검색어 (구글맵 & 택시 크게보기 연동)<input id="i-addr" maxlength="120" value="${esc(it?.addr || '')}" placeholder="현지 주소나 장소명"></label>
     <div class="sub-box">
       <div class="sub-box-title"><span>비용 자동 연동 (입력 시 예산 탭에 합산)</span></div>
@@ -3124,8 +3146,8 @@ function openItem(t, day, it) {
     const saved = upsertSub(t, 'items', it, {
       title,
       day: targetDay,
-      time: $('#i-time').value,
-      dur: $('#i-dur').value,
+      ...readTimes('i'),
+      dur: $('#i-endt').value ? '' : (it?.dur || ''),
       url: v('i-url'),
       addr: v('i-addr'),
       amount: amt,
@@ -3467,10 +3489,7 @@ function openPlaceToPlan(t, p) {
     <p class="note" style="margin:-4px 0 2px"><b>${esc(p.name)}</b>${p.region ? ` · ${esc(p.region)}` : ''}${p.closedDays?.length ? ` (${esc(p.closedDays.join('·'))}요일 정기휴무)` : ''}</p>
     <label>방문할 일차 선택 (${p.region ? `'${esc(p.region)}' 체류일에 ★ 표시` : '날짜 선택'})<select id="p2p-day">${opts}</select></label>
     <div id="p2p-warn" class="note" style="color:var(--coral);margin:-4px 0 0"></div>
-    <div class="two">
-      <label>방문 시간 (선택)<input id="p2p-time" type="time"></label>
-      <label>예상 소요 시간${sel('p2p-dur', DUR, '')}</label>
-    </div>
+    ${timeFields(t, 'p2p', null)}
     <div class="two">
       <label>예상 비용 (${esc(p.cur || t.cur || 'KRW')})<input id="p2p-amt" inputmode="decimal" value="${esc(p.amount || '')}" placeholder="0"></label>
       <label>지출 분류${sel('p2p-cat', catsOf(t), p.cat || PLACE_TO_CAT[p.kind] || '관광')}</label>
@@ -3482,8 +3501,8 @@ function openPlaceToPlan(t, p) {
     const saved = upsertSub(t, 'items', null, {
       title: p.name,
       day: d,
-      time: $('#p2p-time').value,
-      dur: $('#p2p-dur').value,
+      ...readTimes('p2p'),
+      dur: '',
       url: p.url || '',
       addr: p.addr || '',
       amount: num('p2p-amt') || 0,
@@ -3519,12 +3538,11 @@ function openBook(t, b) {
     </div>
     <div class="two">
       <label>이용/체크인 날짜<select id="b-day">${dayOpts(t, b?.day || '', '날짜 미정')}</select></label>
-      <label>시간 (선택)<input id="b-time" type="time" value="${esc(b?.time || '')}"></label>
-    </div>
-    <div class="two">
-      <label>체크아웃/종료일 (선택)<select id="b-end">${dayOpts(t, b?.endDay || '', '해당 없음')}</select></label>
       <label>예약번호 (원터치 복사용)<input id="b-cno" maxlength="50" value="${esc(b?.confirmNo || '')}" placeholder="예: ABC12345"></label>
     </div>
+    ${timeFields(t, 'b', b)}
+    <div class="two">
+      <label>체크아웃/종료일 (선택)<select id="b-end">${dayOpts(t, b?.endDay || '', '해당 없음')}</select></label>
     <div class="sub-box">
       <div class="sub-box-title"><span>결제 금액 · 일정 자동 연동</span></div>
       <div class="three">
@@ -3558,7 +3576,7 @@ function openBook(t, b) {
       status: $('#b-st').value,
       day: $('#b-day').value,
       endDay: $('#b-end').value,
-      time: $('#b-time').value,
+      ...readTimes('b'),
       confirmNo: v('b-cno'),
       amount: num('b-amt') || 0,
       cur: curCode,
