@@ -292,6 +292,11 @@
       word-break: keep-all;
     }
     .meta-sep { opacity: 0.35; }
+    .dc-nav { display: flex; align-items: center; gap: 2px; }
+    .dc-nav .icon-btn { font-size: 18px; min-width: 30px; min-height: 30px; }
+    .dc-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .dc-track::-webkit-scrollbar { display: none; }
+    .dc-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
     .reg-card { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; }
     .reg-card:last-of-type { border-bottom: 0; }
     .reg-card b { display: block; font-size: 16px; font-weight: 650; }
@@ -2295,6 +2300,26 @@ function render() {
 
   paint();
   fillThumbs();
+  initDayCarousel();
+}
+
+function initDayCarousel() {
+  const tr = $('#dc-track');
+  if (!tr) return;
+  const slides = [...tr.children];
+  const r = days(cur().start, cur().end);
+  const start = r.includes(S.ovDay) ? S.ovDay : r.includes(today) ? today : r[0];
+  const i0 = Math.max(0, slides.findIndex(x => x.dataset.dcday === start));
+  tr.scrollLeft = i0 * tr.clientWidth;
+  let tm = null;
+  tr.onscroll = () => {
+    clearTimeout(tm);
+    tm = setTimeout(() => {
+      const i = Math.round(tr.scrollLeft / tr.clientWidth);
+      S.ovDay = slides[i]?.dataset.dcday || S.ovDay;
+      const c = $('#dc-count'); if (c) c.textContent = `${i + 1} / ${slides.length}`;
+    }, 80);
+  };
 }
 
 /* ---------- 0. Home Dashboard (Notion Minimal Style) ---------- */
@@ -2488,9 +2513,8 @@ function overview(t, range) {
   const byCat = catsOf(t).map(c => [c, costs.filter(e => e.cat === c).reduce((s, e) => s + krw(t, e), 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
   const topCat = byCat[0]?.[1] || 1;
 
-  const focusDay = range.includes(today) ? today : range[0] || t.start;
+  const focusDay = range.includes(S.ovDay) ? S.ovDay : range.includes(today) ? today : range[0] || t.start;
   const focusIdx = range.indexOf(focusDay);
-  const focusItems = sortedDayItems(active(t.items).filter(i => i.day === focusDay));
 
   const books = active(t.books);
   const bDone = books.filter(b => b.status === 'done').length;
@@ -2530,25 +2554,38 @@ function overview(t, range) {
       </div>` : ''}
     </section>
 
-    <!-- 주요 일정 -->
-    <section class="panel">
+    <!-- 일차별 일정: 옆으로 넘겨 보기 -->
+    <section class="panel day-carousel">
       <div class="sec-head">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h2>${range.includes(today) ? `오늘 일정 (${focusIdx + 1}일차)` : `${focusIdx >= 0 ? `${focusIdx + 1}일차 일정` : kd(focusDay)}`}</h2>
-          ${dayRegLabel(t, focusDay) ? `<button class="reg-pill" data-dayreg="${esc(focusDay)}">${esc(dayRegLabel(t, focusDay))}</button>` : ''}
+        <div class="dc-nav">
+          <button class="icon-btn" data-dcstep="-1" aria-label="이전 일차">‹</button>
+          <span id="dc-count" class="sub">${focusIdx + 1} / ${range.length}</span>
+          <button class="icon-btn" data-dcstep="1" aria-label="다음 일차">›</button>
         </div>
         <button class="text-btn" data-tab="plan">전체 일정 ›</button>
       </div>
-      ${focusItems.length ? focusItems.slice(0, 5).map(x => `<button class="row" data-item="${esc(x.id)}">
-        ${timeCell(t, x)}
-        <span class="row-main">
-          <b>${esc(x.title)}${+x.amount > 0 ? ` <span class="tag">${won(krw(t, x))}</span>` : ''}</b>
-          ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
-        </span>
-      </button>`).join('') : `<p class="note">${kd(focusDay)}에 등록된 일정이 없어요.</p>`}
-      <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
-        ${active(t.places).length ? `<button class="add" data-pickplace="${esc(focusDay)}">+ 후보지에서 고르기</button>` : ''}
-        <button class="add" data-add="${esc(focusDay)}">+ 직접 추가</button>
+      <div class="dc-track" id="dc-track">
+        ${range.map((d, i) => {
+          const its = sortedDayItems(active(t.items).filter(x => x.day === d));
+          const reg = dayRegLabel(t, d);
+          return `<div class="dc-slide" data-dcday="${d}">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+              <h2>${d === today ? `오늘 · ${i + 1}일차` : `${i + 1}일차`} <span class="sub">${kd(d)}</span></h2>
+              ${reg ? `<button class="reg-pill" data-dayreg="${esc(d)}">${esc(reg)}</button>` : ''}
+            </div>
+            ${its.length ? its.map(x => `<button class="row" data-item="${esc(x.id)}">
+              ${timeCell(t, x)}
+              <span class="row-main">
+                <b>${esc(x.title)}${+x.amount > 0 ? ` <span class="tag">${won(krw(t, x))}</span>` : ''}</b>
+                ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
+              </span>
+            </button>`).join('') : `<p class="note">등록된 일정이 없어요.</p>`}
+            <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+              ${active(t.places).length ? `<button class="add" data-pickplace="${esc(d)}">+ 후보지에서 고르기</button>` : ''}
+              <button class="add" data-add="${esc(d)}">+ 직접 추가</button>
+            </div>
+          </div>`;
+        }).join('')}
       </div>
     </section>
 
@@ -4480,7 +4517,8 @@ $('#app').addEventListener('click', e => {
   if (!b) return;
   const t = cur(), d = b.dataset;
 
-  if ('trip' in d) { S.cur = d.trip || null; S.catFilter = ''; S.photoDay = ''; S.planEdit = false; S.placeReg = ''; S.placeKind = ''; if (t?.id !== S.cur) S.tab = 'overview'; render(); scrollTo(0, 0); }
+  if (d.dcstep) { const tr = $('#dc-track'); tr?.scrollBy({ left: +d.dcstep * tr.clientWidth, behavior: 'smooth' }); }
+  else if ('trip' in d) { S.ovDay = ''; S.cur = d.trip || null; S.catFilter = ''; S.photoDay = ''; S.planEdit = false; S.placeReg = ''; S.placeKind = ''; if (t?.id !== S.cur) S.tab = 'overview'; render(); scrollTo(0, 0); }
   else if (d.tab) { S.tab = d.tab; render(); }
   else if (d.hview) { S.homeView = d.hview; render(); }
   else if (d.cal) { S.calMonth = d.cal; render(); }
