@@ -210,7 +210,7 @@
     .sync.err { color: var(--coral); background: var(--coral-soft); }
     .sync.err::before { background: var(--coral); opacity: 1; }
     /* 폰에서는 정상 상태는 점만, 오류일 때만 문구를 보여 여행 탭 자리를 남긴다 */
-    @media (max-width: 480px) { .sync:not(.err) { font-size: 0; gap: 0; padding: 0 8px; } }
+    @media (max-width: 480px) { .sync:not(.err) { font-size: 0; gap: 0; padding: 0 8px; } .bar button:not(.new) { max-width: 120px; } .meta-sep { display: none; } }
 
     .icon-btn {
       display: inline-flex;
