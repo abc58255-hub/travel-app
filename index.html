@@ -292,6 +292,16 @@
       word-break: keep-all;
     }
     .meta-sep { opacity: 0.35; }
+    .dr-day { border-bottom: 1px solid var(--line); }
+    .dr-head { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 46px; padding: 0 2px; border: 0; background: transparent; color: var(--ink); text-align: left; }
+    .dr-head small { color: var(--mute); font-weight: 500; }
+    .dr-val { font-size: 13.5px; font-weight: 650; color: var(--ink); text-align: right; }
+    .dr-val.empty { color: var(--mute); font-weight: 500; }
+    .dr-list { display: grid; gap: 4px; padding: 2px 0 12px; }
+    .dr-opt { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font-weight: 500; text-align: left; }
+    .dr-opt.on { border-color: var(--ink); font-weight: 650; }
+    .dr-check { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-strong); font-size: 11px; flex: none; }
+    .dr-opt.on .dr-check { background: var(--ink); border-color: var(--ink); color: var(--bg); }
     .dc-nav { display: flex; align-items: center; gap: 2px; }
     .dc-nav .icon-btn { font-size: 18px; min-width: 30px; min-height: 30px; }
     .dc-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -1239,7 +1249,9 @@
       color: #fff;
       align-items: center;
     }
-    .vbar b { flex: 1 1 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: 14px; }
+    .vbar .vname { flex: 1 1 100%; min-height: 38px; background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; padding: 0 12px; font-size: 15px; font-weight: 600; }
+    .vbar .vname::placeholder { color: rgba(255, 255, 255, 0.5); }
+    .photo-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: #fff; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .vbar button { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.14); min-height: 34px; font-size: 12.5px; }
     .vbar button:hover { background: rgba(255, 255, 255, 0.18); }
     .vbody { flex: 1; display: grid; place-items: center; overflow: auto; padding: 14px; }
@@ -1546,7 +1558,7 @@
 
   <dialog id="view">
     <div class="vbar">
-      <b id="vname"></b>
+      <input id="vname" class="vname" maxlength="60" placeholder="이름 붙이기" aria-label="이름">
       <button id="vcover" type="button">대표 지정</button>
       <button id="vpin" type="button">상단 고정</button>
       <button id="vshare" type="button">저장·공유</button>
@@ -2285,7 +2297,7 @@ function render() {
         <button class="ghost-btn" data-act="trip">편집</button>
       </div>
     </div>
-    ${pinnedFiles.length ? `<div class="pin-strip">${pinnedFiles.map(f => `<button class="pin-pill" data-file="${esc(f.id)}">${IC.pin}<span>${esc(f.name)}</span></button>`).join('')}</div>` : ''}
+    ${pinnedFiles.length ? `<div class="pin-strip">${pinnedFiles.map(f => `<button class="pin-pill" data-file="${esc(f.id)}">${IC.pin}<span>${esc(f.caption || f.name)}</span></button>`).join('')}</div>` : ''}
     <div class="route">
       ${range.map((d, i) => {
         const rl = dayRegs(t, d).join('→');
@@ -2581,8 +2593,8 @@ function overview(t, range) {
               </span>
             </button>`).join('') : `<p class="note">등록된 일정이 없어요.</p>`}
             <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+              <button class="add" data-add="${esc(d)}">+ 일정 추가</button>
               ${active(t.places).length ? `<button class="add" data-pickplace="${esc(d)}">+ 후보지에서 고르기</button>` : ''}
-              <button class="add" data-add="${esc(d)}">+ 직접 추가</button>
             </div>
           </div>`;
         }).join('')}
@@ -2641,7 +2653,7 @@ function overview(t, range) {
         </div>
       </div>
       ${photos.length ? `<div class="thumb-strip" style="margin-bottom:12px">
-        ${photos.slice(0, 8).map(f => `<button data-file="${esc(f.id)}" style="width:72px;height:72px"><img data-blob="${esc(f.id)}" alt="${esc(f.name)}"></button>`).join('')}
+        ${photos.slice(0, 8).map(f => `<button data-file="${esc(f.id)}" style="width:72px;height:72px"><img data-blob="${esc(f.id)}" alt="${esc(f.caption || f.name)}"></button>`).join('')}
       </div>` : ''}
       ${logs.length ? logs.slice(-2).reverse().map(l => `<button class="log-card" style="margin-bottom:8px" data-log="${esc(l.id)}">
         <div class="sub">${l.day ? kd(l.day) : ''}</div>
@@ -2709,8 +2721,8 @@ function plan(t, range) {
             </div>`;
           }).join('')}
           <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="add" data-add="${d}">+ 일정 추가</button>
             <button class="add" data-pickplace="${d}">+ 후보지</button>
-            <button class="add" data-add="${d}">+ 직접 추가</button>
           </div>
         </div>`;
       }).join('')}
@@ -2765,7 +2777,7 @@ function plan(t, range) {
           ${itemPhotos.length ? `<div class="thumb-strip" style="margin-left:calc(3.9em + 12px)">
             ${itemPhotos.map(f => f.kind === 'photo'
               ? `<button data-file="${esc(f.id)}"><img data-blob="${esc(f.id)}" alt=""></button>`
-              : `<button class="mini-btn" style="width:auto;height:30px;padding:0 10px" data-file="${esc(f.id)}">${IC.doc} ${esc(f.name)}</button>`
+              : `<button class="mini-btn" style="width:auto;height:30px;padding:0 10px" data-file="${esc(f.id)}">${IC.doc} ${esc(f.caption || f.name)}</button>`
             ).join('')}
           </div>` : ''}
           ${(linksHtml || S.planEdit) ? `<div class="item-foot">
@@ -2782,9 +2794,9 @@ function plan(t, range) {
       }).join('')}
       ${dayPhotos.length ? `<div class="thumb-strip">${dayPhotos.map(f => `<button data-file="${esc(f.id)}"><img data-blob="${esc(f.id)}" alt=""></button>`).join('')}</div>` : ''}
       <div style="margin-top:8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-        <button class="add" style="color:var(--ink);font-weight:650" data-pickplace="${d}">+ 후보지에서 고르기${matchCnt ? ` (${regs.length ? `${regs.join('·')} ${matchCnt}` : matchCnt})` : ''}</button>
-        <button class="add" data-add="${d}">+ 직접 추가</button>
-        <label class="text-btn" style="cursor:pointer;display:inline-flex;align-items:center">+ 사진<input type="file" data-up="photo" data-upday="${d}" multiple accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+        <button class="add" style="color:var(--ink);font-weight:650" data-add="${d}">+ 일정 추가</button>
+        <button class="add" data-pickplace="${d}">+ 후보지에서 고르기${matchCnt ? ` (${regs.length ? `${regs.join('·')} ${matchCnt}` : matchCnt})` : ''}</button>
+        <label class="text-btn" style="cursor:pointer;display:inline-flex;align-items:center">+ 사진 추가<input type="file" data-up="photo" data-upday="${d}" multiple accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
       </div>
     </section>`;
   }).join('');
@@ -3042,7 +3054,7 @@ function files(t, range) {
     ${docs.map(f => `<div class="doc-row">
       <span class="ftype">${esc((f.name.split('.').pop() || '파일').slice(0, 4).toUpperCase())}</span>
       <button style="border:0;background:none;text-align:left;padding:4px 0" data-file="${esc(f.id)}">
-        <b style="font-weight:600">${f.pinned ? '고정됨 · ' : ''}${esc(f.name)}</b>
+        <b style="font-weight:600">${f.pinned ? '고정됨 · ' : ''}${esc(f.caption || f.name)}</b>
         <div class="sub">${size(f.size)}${f.day ? ` · ${kd(f.day)}` : ''}</div>
       </button>
       <button class="mini-btn" data-pinfile="${esc(f.id)}">${f.pinned ? '고정 해제' : '상단 고정'}</button>
@@ -3068,12 +3080,13 @@ function files(t, range) {
       ${ph.map(f => {
         const idx = range.indexOf(f.day);
         const isCover = t.coverId === f.id;
-        return `<button class="photo-tile" data-file="${esc(f.id)}" aria-label="${esc(f.name)}">
+        return `<button class="photo-tile" data-file="${esc(f.id)}" aria-label="${esc(f.caption || f.name)}">
           <img data-blob="${esc(f.id)}" alt="">
           <div class="photo-badge">
             ${idx >= 0 ? `<span>${idx + 1}일차</span>` : (f.day ? `<span>${md(f.day)}</span>` : '<span></span>')}
             ${isCover ? `<span>커버</span>` : ''}
           </div>
+          ${f.caption ? `<div class="photo-cap">${esc(f.caption)}</div>` : ''}
         </button>`;
       }).join('')}
     </div>` : '<p class="note">여행 중 찍은 사진이나 기억하고 싶은 순간을 남겨 보세요.</p>'}
@@ -3632,6 +3645,7 @@ function openDayRegions(t, focusDay = '') {
   let regPool = [...regionsOf(t)];
   const draft = {};
   for (const d of range) draft[d] = [...dayRegs(t, d)];
+  let openDay = range.includes(focusDay) ? focusDay : '';
 
   const paintDR = () => {
     const body = $('#dr-body');
@@ -3644,20 +3658,22 @@ function openDayRegions(t, focusDay = '') {
       <div>
         ${range.map((d, i) => {
           const selRegs = draft[d] || [];
-          return `<div class="dayreg-row" id="dr-row-${d}">
-            <div>
-              <b style="font-size:13.5px">Day ${i + 1}</b>
-              <div class="sub" style="font-size:11.5px">${md(d)}(${WD[pd(d).getDay()]})</div>
-              ${selRegs.length ? `<div style="font-size:11.5px;font-weight:650;color:var(--ink);margin-top:2px">${esc(selRegs.join(' → '))}</div>` : ''}
-            </div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+          const isOpen = openDay === d;
+          return `<div class="dr-day${isOpen ? ' open' : ''}" id="dr-row-${d}">
+            <button type="button" class="dr-head" data-dropen="${d}">
+              <span><b>${i + 1}일차</b> <small>${md(d)}(${WD[pd(d).getDay()]})</small></span>
+              <span class="dr-val${selRegs.length ? '' : ' empty'}">${selRegs.length ? esc(selRegs.join(' → ')) : '선택'} ${isOpen ? '▴' : '▾'}</span>
+            </button>
+            ${isOpen ? `<div class="dr-list">
               ${regPool.length ? regPool.map(r => {
                 const ord = selRegs.indexOf(r);
-                return `<button type="button" class="reg-toggle${ord >= 0 ? ' on' : ''}" data-drday="${d}" data-drreg="${esc(r)}">${ord >= 0 && selRegs.length > 1 ? `${ord + 1}. ` : ''}${esc(r)}</button>`;
-              }).join('') : '<span class="sub">위에서 지역을 먼저 추가해 주세요</span>'}
-              ${selRegs.length && i < range.length - 1 ? `<button type="button" class="mini-btn" style="min-height:25px;font-size:11px;padding:0 7px" data-drcopy="${i}" title="다음 날에도 같은 지역 적용">↓ 다음날</button>` : ''}
-              ${selRegs.length ? `<button type="button" class="x" data-drclear="${d}" title="초기화">✕</button>` : ''}
-            </div>
+                return `<button type="button" class="dr-opt${ord >= 0 ? ' on' : ''}" data-drday="${d}" data-drreg="${esc(r)}"><span class="dr-check">${ord >= 0 ? (selRegs.length > 1 ? ord + 1 : '✓') : ''}</span>${esc(r)}</button>`;
+              }).join('') : '<p class="note" style="margin:0">위에서 지역을 먼저 추가해 주세요.</p>'}
+              <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+                ${selRegs.length ? `<button type="button" class="mini-btn" data-drclear="${d}">비우기</button>` : ''}
+                ${selRegs.length && i < range.length - 1 ? `<button type="button" class="mini-btn" data-drcopy="${i}">다음 날도 ${esc(selRegs[selRegs.length - 1])}</button>` : ''}
+              </div>
+            </div>` : ''}
           </div>`;
         }).join('')}
       </div>`;
@@ -3675,6 +3691,9 @@ function openDayRegions(t, focusDay = '') {
     $('#dr-new')?.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); addRegFn(); }
     });
+    body.querySelectorAll('[data-dropen]').forEach(btn => {
+      btn.onclick = () => { openDay = openDay === btn.dataset.dropen ? '' : btn.dataset.dropen; paintDR(); };
+    });
     body.querySelectorAll('[data-drday]').forEach(btn => {
       btn.onclick = () => {
         const d = btn.dataset.drday, r = btn.dataset.drreg;
@@ -3690,6 +3709,7 @@ function openDayRegions(t, focusDay = '') {
       btn.onclick = () => {
         const k = +btn.dataset.drcopy;
         draft[range[k + 1]] = [...draft[range[k]].slice(-1)];
+        openDay = range[k + 1];
         paintDR();
       };
     });
@@ -3923,7 +3943,7 @@ function openBook(t, b) {
         <label>주소 · 위치<input id="b-addr" maxlength="120" value="${esc(b?.addr || '')}" placeholder="호텔 주소 또는 공항 터미널"></label>
         <label>예약 링크<input id="b-url" type="url" value="${esc(b?.url || '')}" placeholder="https://"></label>
         <label>바우처 파일 연결 / 업로드
-          <select id="b-file"><option value="">연결된 파일 없음</option>${docs.map(f => `<option value="${esc(f.id)}" ${b?.fileId === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}</select>
+          <select id="b-file"><option value="">연결된 파일 없음</option>${docs.map(f => `<option value="${esc(f.id)}" ${b?.fileId === f.id ? 'selected' : ''}>${esc(f.caption || f.name)}</option>`).join('')}</select>
           <input id="b-upfile" type="file" accept="application/pdf,.pdf,image/*" style="margin-top:4px">
         </label>
         <label>메모<textarea id="b-memo" rows="2" maxlength="300" placeholder="조식 포함 여부, 수하물 규정…">${esc(b?.memo || '')}</textarea></label>
@@ -4325,7 +4345,7 @@ async function openFile(t, f) {
   if (!t || !f) return;
   vf = { t, f };
   const u = await blobUrl(f.id);
-  $('#vname').textContent = f.name;
+  $('#vname').value = f.caption || (f.kind === 'photo' ? '' : f.name);
   $('#vdel').textContent = '삭제';
   $('#vdel').dataset.sure = '';
   const coverBtn = $('#vcover');
@@ -4349,6 +4369,14 @@ async function openFile(t, f) {
 }
 
 $('#vclose').onclick = () => view.close();
+$('#vname').onchange = e => {
+  if (!vf) return;
+  const val = e.target.value.trim();
+  vf.f.caption = val === vf.f.name ? '' : val;
+  vf.f.updated = Date.now();
+  touch(vf.t);
+  toast(val ? '이름을 붙였어요' : '이름을 지웠어요');
+};
 $('#vcover').onclick = () => {
   if (!vf) return;
   vf.t.coverId = vf.t.coverId === vf.f.id ? '' : vf.f.id;
@@ -4368,12 +4396,13 @@ $('#vshare').onclick = async () => {
   if (!vf) return;
   const r = await iget('blobs', vf.f.id);
   if (!r) return;
-  const file = new File([r.blob], vf.f.name, { type: vf.f.type });
+  const fname = vf.f.caption ? vf.f.caption + (vf.f.name.match(/\.\w+$/)?.[0] || '') : vf.f.name;
+  const file = new File([r.blob], fname, { type: vf.f.type });
   try { if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] }); }
   catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a');
   a.href = await blobUrl(vf.f.id);
-  a.download = vf.f.name;
+  a.download = fname;
   a.click();
 };
 $('#vdel').onclick = async e => {
