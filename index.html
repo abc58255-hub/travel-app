@@ -538,6 +538,8 @@
     label.due-pick.empty { background: transparent; color: var(--ink-soft); border: 1px dashed var(--line); }
     .due-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; }
     .owe { display: flex; gap: 14px; flex-wrap: wrap; font-size: 20px; font-weight: 700; margin: 2px 0 8px; }
+    .fund-box { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .fund-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 14.5px; }
     .owe-row { display: flex; align-items: center; gap: 8px; }
     .owe-row .ex-row { flex: 1; min-width: 0; }
     .tag.doing { background: var(--accent-soft); color: var(--accent); }
@@ -1599,6 +1601,7 @@
 const REPO = 'abc58255-hub/travel-data';
 const META_BUCKET = '_bucket';
 const META_CFG = '_meta';
+const DEFAULT_FUNDS = ['여행비', '비상금'];
 const MAXF = 25 * 1024 * 1024;
 
 /* Minimal crisp inline SVG icons */
@@ -1838,8 +1841,11 @@ const metaCfg = () => {
   m.bookKinds = m.bookKinds?.length ? m.bookKinds : [...DEFAULT_BOOK];
   m.packTags = m.packTags?.length ? m.packTags : [...DEFAULT_PTAGS];
   m.countries = m.countries || [];
+  m.funds = m.funds?.length ? m.funds : [...DEFAULT_FUNDS];
   return m;
 };
+const fundsOf = t => [...new Set([...metaCfg().funds, ...active(t?.costs).map(c => c.fund).filter(Boolean)])];
+const fundSel = (t, id, val) => `<label>예산 출처${sel(id, [['', '미지정'], ...fundsOf(t)], val || '')}</label>`;
 const catsOf = t => [...new Set([...(metaCfg().cats || DEFAULT_CATS), ...active(t?.costs).map(c => c.cat).filter(Boolean)])];
 const catLabel = c => c;
 
@@ -2014,6 +2020,7 @@ function syncLinkedCost(t, sourceType, src) {
     day: src.day || '',
     memo: sourceType === 'shop' ? (src.place ? `구매처: ${src.place}` : '쇼핑 구매 완료') : (src.costMemo || ''),
     unpaid: !!src.unpaid,
+    fund: src.fund || '',
     sourceType,
     sourceId: src.id,
     deleted: false,
@@ -2071,7 +2078,7 @@ function syncReverseFromCost(t, c) {
   src.amount = c.amount;
   src.cur = c.cur;
   src.rate = c.rate;
-  if (c.sourceType !== 'shop') { src.cat = c.cat; src.unpaid = !!c.unpaid; }
+  if (c.sourceType !== 'shop') { src.cat = c.cat; src.unpaid = !!c.unpaid; src.fund = c.fund || ''; }
   if (c.day && c.sourceType === 'item') src.day = c.day;
   src.updated = Date.now();
 }
@@ -2978,6 +2985,7 @@ function money(t) {
   const unpaid = ex.filter(e => e.unpaid);
   const owe = {};
   unpaid.forEach(e => { const c = (e.cur || 'KRW').toUpperCase(); owe[c] = (owe[c] || 0) + (+e.amount || 0); });
+  const byFund = [...fundsOf(t), ''].map(f => [f, ex.filter(e => (e.fund || '') === f).reduce((s, e) => s + krw(t, e), 0)]).filter(x => x[1] > 0);
   const optIts = active(t.items).filter(x => x.opt && +x.amount > 0);
   const optSum = optIts.reduce((s, x) => s + krw(t, x), 0);
 
@@ -2995,7 +3003,7 @@ function money(t) {
     const isFx = e.cur && e.cur !== 'KRW';
     return `<button class="ex-row" data-cost="${esc(e.id)}">
       <span>
-        <b>${esc(e.title)} ${srcBadge(e)}${e.unpaid ? '<span class="tag todo">미지불</span>' : ''}</b>
+        <b>${esc(e.title)} ${srcBadge(e)}${e.unpaid ? '<span class="tag todo">미지불</span>' : ''}${e.fund ? `<span class="tag">${esc(e.fund)}</span>` : ''}</b>
         <small>${esc(catLabel(e.cat))} · ${e.day ? kd(e.day) : '출발 전'}${e.memo ? ` · ${esc(e.memo)}` : ''}</small>
       </span>
       <span class="money">${isFx ? `${(+e.amount).toLocaleString()} ${esc(e.cur)}<small>${won(krw(t, e))}</small>` : won(+e.amount)}</span>
@@ -3006,7 +3014,7 @@ function money(t) {
     <div class="sec-head">
       <div class="sub">총 지출${bud ? ` · 예산 ${won(bud)}` : ''}</div>
       <div style="display:flex;gap:6px">
-        <button class="mini-btn" data-act="cats">카테고리 편집</button>
+        <button class="mini-btn" data-act="cats">분류·출처 편집</button>
         <button class="mini-btn" data-act="budget">예산·환율 설정</button>
       </div>
     </div>
@@ -3017,6 +3025,10 @@ function money(t) {
       ${fx ? `<span>기준 환율 <strong>1 ${esc(t.cur)} = ${esc(t.rate)}원</strong></span>` : ''}
     </div>` : (fx ? `<p class="sub">기준 환율: 1 ${esc(t.cur)} = ${esc(t.rate)}원</p>` : '')}
 
+    ${byFund.some(([f]) => f) ? `<div class="fund-box">
+      <div class="sec-label">예산 출처</div>
+      ${byFund.map(([f, a]) => `<div class="fund-row"><span>${f ? esc(f) : '미지정'}</span><span class="money">${won(a)}</span></div>`).join('')}
+    </div>` : ''}
     ${optSum ? `<p class="sub" style="margin-top:8px">선택 일정 ${optIts.length}개 확정 시 +${won(optSum)}</p>` : ''}
     ${by.length ? `<div class="cats" style="margin-top:16px">
       ${by.map(([c, v]) => `<button class="cat${S.catFilter === c ? ' on' : ''}" data-filtercat="${esc(c)}">
@@ -3441,6 +3453,7 @@ function openItem(t, day, it) {
           <label>통화<select id="i-cur">${curOptionsHtml(t, it?.cur)}</select></label>
           <label>분류${sel('i-cat', cats, it?.cat || '관광')}</label>
         </div>
+        ${fundSel(t, 'i-fund', it?.fund)}
         <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="i-unpaid" type="checkbox" ${it?.unpaid ? 'checked' : ''} style="width:18px;height:18px">현지에서 낼 돈 (아직 안 냄)</label>
         <label>주소 · 지도 검색어<input id="i-addr" maxlength="120" value="${esc(it?.addr || '')}" placeholder="현지 주소 또는 장소명"></label>
         <label>참고 링크<input id="i-url" type="url" value="${esc(it?.url || '')}" placeholder="https://"></label>
@@ -3467,6 +3480,7 @@ function openItem(t, day, it) {
       memo: v('i-memo'),
       opt: $('#i-opt').checked,
       unpaid: $('#i-unpaid').checked,
+      fund: $('#i-fund').value,
       placeId: it?.placeId || ''
     });
     syncLinkedCost(t, 'item', saved);
@@ -4028,6 +4042,7 @@ function openBook(t, b) {
         <label>통화<select id="b-cur">${curOptionsHtml(t, b?.cur || 'KRW')}</select></label>
         <label>지출 분류${sel('b-cat', catsOf(t), b?.cat || BOOK_TO_CAT[initKind] || '숙소')}</label>
       </div>
+      ${fundSel(t, 'b-fund', b?.fund)}
       <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="b-incl" type="checkbox" ${b?.incl ? 'checked' : ''} style="width:18px;height:18px">투어·패키지에 포함 (따로 안 냄)</label>
       <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="b-unpaid" type="checkbox" ${b?.unpaid ? 'checked' : ''} style="width:18px;height:18px">현지에서 낼 돈 (아직 안 냄)</label>
       <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="b-autoplan" type="checkbox" ${b?.autoPlan !== false ? 'checked' : ''} style="width:18px;height:18px">날짜가 있으면 일정표에도 자동 표시</label>
@@ -4065,6 +4080,7 @@ function openBook(t, b) {
       confirmNo: v('b-cno'),
       amount: $('#b-incl').checked ? 0 : (num('b-amt') || 0),
       incl: $('#b-incl').checked,
+      fund: $('#b-fund').value,
       unpaid: !$('#b-incl').checked && $('#b-unpaid').checked,
       cur: curCode,
       rate: rateFor(t, curCode),
@@ -4115,6 +4131,7 @@ function openCost(t, e) {
       <label>카테고리${sel('c-cat', cats, e?.cat || '음식')}</label>
       <label>날짜<select id="c-day">${dayOpts(t, e ? e.day : (today >= t.start && today <= t.end ? today : ''), '출발 전 / 공통')}</select></label>
     </div>
+    ${fundSel(t, 'c-fund', e?.fund)}
     <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="c-unpaid" type="checkbox" ${e?.unpaid ? 'checked' : ''} style="width:18px;height:18px">현지에서 낼 돈 (아직 안 냄)</label>
     <label>메모 (선택)<input id="c-memo" maxlength="120" value="${esc(e?.memo || '')}" placeholder="결제 수단, 인원 등"></label>`,
   () => {
@@ -4131,7 +4148,8 @@ function openCost(t, e) {
       cat: $('#c-cat').value,
       day: $('#c-day').value,
       memo: v('c-memo'),
-      unpaid: $('#c-unpaid').checked
+      unpaid: $('#c-unpaid').checked,
+      fund: $('#c-fund').value
     });
     syncReverseFromCost(t, saved);
     touch(t);
@@ -4241,16 +4259,19 @@ function openInfo(t) {
 /* 9. Custom Categories Editor */
 function openCats() {
   const m = metaCfg();
-  openDlg(`<h3>카테고리 편집</h3>
+  openDlg(`<h3>분류·출처 편집</h3>
     <p class="note" style="margin:0">쉼표(,) 또는 줄바꿈으로 카테고리를 추가하거나 순서를 바꿀 수 있습니다.</p>
     <label>지출 카테고리 목록<textarea id="cat-list" rows="4">${esc((m.cats || DEFAULT_CATS).join(', '))}</textarea></label>
-    <label>예약 분류 목록<input id="book-list" value="${esc((m.bookKinds || DEFAULT_BOOK).join(', '))}"></label>`,
+    <label>예약 분류 목록<input id="book-list" value="${esc((m.bookKinds || DEFAULT_BOOK).join(', '))}"></label>
+    <label>예산 출처 목록<input id="fund-list" value="${esc(m.funds.join(', '))}" placeholder="여행비, 비상금, 카드 할부"></label>`,
   () => {
     const cs = v('cat-list').split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
     const bs = v('book-list').split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
     if (!cs.length) return '최소 1개 이상의 카테고리가 필요해요.';
     m.cats = [...new Set(cs)];
     if (bs.length) m.bookKinds = [...new Set(bs)];
+    const fs = v('fund-list').split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+    if (fs.length) m.funds = [...new Set(fs)];
     touch(m);
     toast('카테고리가 저장되었어요');
   });
