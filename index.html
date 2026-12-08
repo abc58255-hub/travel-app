@@ -532,6 +532,14 @@
       color: var(--ink-soft);
     }
     .tag.todo { background: var(--coral-soft); color: var(--coral); }
+    .item-wrap.opt > .row, .row.opt { opacity: .55; }
+    .tag.opt-tag { border: 1px dashed var(--line-strong, var(--line)); background: transparent; }
+    label.due-pick, .chk label.due-pick { position: relative; flex: none; display: inline-flex; align-items: center; padding: 0 9px; min-height: 26px; white-space: nowrap; cursor: pointer; overflow: hidden; }
+    label.due-pick.empty { background: transparent; color: var(--ink-soft); border: 1px dashed var(--line); }
+    .due-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; }
+    .owe { display: flex; gap: 14px; flex-wrap: wrap; font-size: 20px; font-weight: 700; margin: 2px 0 8px; }
+    .owe-row { display: flex; align-items: center; gap: 8px; }
+    .owe-row .ex-row { flex: 1; min-width: 0; }
     .tag.doing { background: var(--accent-soft); color: var(--accent); }
     .tag.done { background: var(--ok-soft); color: var(--ok); }
     .tag.warn { background: var(--amber-soft); color: var(--amber); }
@@ -1891,6 +1899,35 @@ const timeCell = (t, x) => {
   return `<span class="t">${esc(x.time)}${x.endTime ? `<small class="t-end">~${esc(x.endTime)}</small>` : ''}${zone ? `<small class="t-zone kst">${zone}</small>` : ''}</span>`;
 };
 
+/* 붙여넣기 일정 해석: "2일차" 줄로 날짜를 바꾸고, "08:00~09:30 제목 | 메모", "[선택]"은 선택 일정 */
+const parsePlan = text => {
+  const out = []; let n = 1;
+  const hm = (h, m) => `${String(h).padStart(2, '0')}:${m}`;
+  for (let line of String(text || '').split(/\r?\n/)) {
+    line = line.trim().replace(/^[-•*·]\s*/, '');
+    if (!line || line.startsWith('#')) continue;
+    const dm = line.match(/^(?:(\d{1,2})\s*일차|day\s*(\d{1,2}))\s*[:.)\-]?\s*(.*)$/i);
+    if (dm) { n = +(dm[1] || dm[2]) || 1; line = dm[3].trim(); if (!line) continue; }
+    let opt = false, time = '', endTime = '';
+    const optRe = /^(?:\[선택\]|\(선택\)|선택\s*[:：])\s*/;
+    if (optRe.test(line)) { opt = true; line = line.replace(optRe, ''); }
+    const tm = line.match(/^(\d{1,2}):(\d{2})(?:\s*[~\-–]\s*(\d{1,2}):(\d{2}))?\s*/);
+    if (tm && +tm[1] < 24) { time = hm(tm[1], tm[2]); if (tm[3]) endTime = hm(tm[3], tm[4]); line = line.slice(tm[0].length); }
+    if (optRe.test(line)) { opt = true; line = line.replace(optRe, ''); }
+    if (/\s*[\[(]선택[\])]$/.test(line)) { opt = true; line = line.replace(/\s*[\[(]선택[\])]$/, ''); }
+    const [title, ...rest] = line.split('|');
+    if (!title.trim()) continue;
+    out.push({ n, time, endTime, title: title.trim().slice(0, 80), memo: rest.join('|').trim().slice(0, 500), opt });
+  }
+  return out;
+};
+const dueTag = td => {
+  if (!td.due) return '';
+  const left = diffDays(today, td.due);
+  const txt = left > 0 ? `D-${left}` : left === 0 ? '오늘' : `${-left}일 지남`;
+  return `${txt} · ${md(td.due)}`;
+};
+
 /* Regional & Candidate Helpers */
 const parseCities = str => String(str || '').split(/[,·/→]+/).map(s => s.trim()).filter(Boolean);
 const dayRegs = (t, d) => ((t?.dayRegions && t.dayRegions[d]) || []).filter(Boolean);
@@ -1955,7 +1992,7 @@ function syncLinkedCost(t, sourceType, src) {
   t.costs = t.costs || [];
   const existing = t.costs.find(c => c.sourceType === sourceType && c.sourceId === src.id);
   const amt = +src.amount || 0;
-  const shouldExist = !src.deleted && amt > 0 && (sourceType !== 'shop' || src.done);
+  const shouldExist = !src.deleted && !src.opt && amt > 0 && (sourceType !== 'shop' || src.done);
   const now = Date.now();
 
   if (!shouldExist) {
@@ -1976,6 +2013,7 @@ function syncLinkedCost(t, sourceType, src) {
     cat,
     day: src.day || '',
     memo: sourceType === 'shop' ? (src.place ? `구매처: ${src.place}` : '쇼핑 구매 완료') : (src.costMemo || ''),
+    unpaid: !!src.unpaid,
     sourceType,
     sourceId: src.id,
     deleted: false,
@@ -2033,7 +2071,7 @@ function syncReverseFromCost(t, c) {
   src.amount = c.amount;
   src.cur = c.cur;
   src.rate = c.rate;
-  if (c.sourceType !== 'shop') src.cat = c.cat;
+  if (c.sourceType !== 'shop') { src.cat = c.cat; src.unpaid = !!c.unpaid; }
   if (c.day && c.sourceType === 'item') src.day = c.day;
   src.updated = Date.now();
 }
@@ -2534,7 +2572,7 @@ function overview(t, range) {
 
   const checks = active(t.checks);
   const cDone = checks.filter(c => c.done).length;
-  const todos = active(t.todos);
+  const todos = active(t.todos).sort((a, b) => (a.done - b.done) || String(a.due || '9').localeCompare(String(b.due || '9')));
   const tdDone = todos.filter(x => x.done).length;
 
   const photos = active(t.files).filter(f => f.kind === 'photo');
@@ -2585,10 +2623,10 @@ function overview(t, range) {
               <h2>${d === today ? `오늘 · ${i + 1}일차` : `${i + 1}일차`} <span class="sub">${kd(d)}</span></h2>
               ${reg ? `<button class="reg-pill" data-dayreg="${esc(d)}">${esc(reg)}</button>` : ''}
             </div>
-            ${its.length ? its.map(x => `<button class="row" data-item="${esc(x.id)}">
+            ${its.length ? its.map(x => `<button class="row${x.opt ? ' opt' : ''}" data-item="${esc(x.id)}">
               ${timeCell(t, x)}
               <span class="row-main">
-                <b>${esc(x.title)}${+x.amount > 0 ? ` <span class="tag">${won(krw(t, x))}</span>` : ''}</b>
+                <b>${esc(x.title)}${x.opt ? ' <span class="tag opt-tag">선택</span>' : ''}${+x.amount > 0 ? ` <span class="tag">${won(krw(t, x))}</span>` : ''}</b>
                 ${x.addr || x.memo ? `<p>${esc([x.addr, x.memo].filter(Boolean).join(' · '))}</p>` : ''}
               </span>
             </button>`).join('') : `<p class="note">등록된 일정이 없어요.</p>`}
@@ -2621,10 +2659,12 @@ function overview(t, range) {
       <div class="sec-label" style="margin:14px 0 4px">출발 전 할 일 (${tdDone}/${todos.length})</div>
       ${todos.map(td => `<div class="chk${td.done ? ' done' : ''}">
         <label><input type="checkbox" data-todo="${esc(td.id)}" ${td.done ? 'checked' : ''}><span>${esc(td.text)}</span></label>
+        <label class="due-pick tag${td.due && !td.done && diffDays(today, td.due) <= 3 ? ' todo' : ''}${td.due ? '' : ' empty'}">${td.due ? dueTag(td) : '기한'}<input type="date" data-tododate="${esc(td.id)}" value="${esc(td.due || '')}" aria-label="기한"></label>
         <button class="x" data-untodo="${esc(td.id)}" aria-label="삭제">✕</button>
       </div>`).join('')}
       <form class="line" id="todof" style="margin-top:8px">
         <input id="todoin" placeholder="환전하기, 좌석 지정, 식당 예약…" maxlength="80">
+        <label class="due-pick tag empty" id="tododue-l"><span>기한</span><input type="date" id="tododue" aria-label="기한"></label>
         <button>추가</button>
       </form>
     </section>
@@ -2678,6 +2718,7 @@ function plan(t, range) {
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       ${items.length ? `<button class="mini-btn${S.planEdit ? ' on' : ''}" data-act="planedit">${S.planEdit ? '편집 완료' : '순서 편집'}</button>` : ''}
       <button class="mini-btn" data-act="dayregions">동선 설정</button>
+      <button class="mini-btn" data-act="paste">붙여넣기</button>
       <div class="seg">
         <button data-pview="list" class="${S.planView === 'list' ? 'on' : ''}">타임라인</button>
         <button data-pview="board" class="${S.planView === 'board' ? 'on' : ''}">보드</button>
@@ -2753,13 +2794,14 @@ function plan(t, range) {
         const itemCost = linkedBook ? (+linkedBook.amount > 0 ? krw(t, linkedBook) : 0) : (+x.amount > 0 ? krw(t, x) : 0);
         const itemPhotos = files.filter(f => f.itemId === x.id || (f.id === x.fileId));
         const linksHtml = [
+          x.opt ? `<button class="mini-btn" data-optok="${esc(x.id)}">확정하기</button>` : '',
           mapLink(x.addr),
           x.addr ? `<button class="mini-btn" data-placard="${esc(x.addr)}" data-ptitle="${esc(x.title)}">크게 보기</button>` : '',
           link(x.url),
           x.fileId && !itemPhotos.length ? `<button class="mini-btn" data-file="${esc(x.fileId)}">${IC.doc} 바우처</button>` : ''
         ].filter(Boolean).join('');
 
-        return `<div class="item-wrap" ${S.planEdit ? `draggable="true" data-dragid="${esc(x.id)}"` : ''} data-dragday="${d}">
+        return `<div class="item-wrap${x.opt ? ' opt' : ''}" ${S.planEdit ? `draggable="true" data-dragid="${esc(x.id)}"` : ''} data-dragday="${d}">
           <button class="row" data-item="${esc(x.id)}">
             ${timeCell(t, x)}
             <span class="row-main">
@@ -2768,6 +2810,9 @@ function plan(t, range) {
                 ${x.dur ? `<span class="tag">${esc(x.dur)}</span>` : ''}
                 ${linkedPlace?.region && regs.length > 1 ? `<span class="tag">${esc(linkedPlace.region)}</span>` : ''}
                 ${closedWd ? `<span class="tag todo">${closedWd}요일 휴무</span>` : ''}
+                ${x.opt ? '<span class="tag opt-tag">선택</span>' : ''}
+                ${linkedBook?.incl ? '<span class="tag">투어 포함</span>' : ''}
+                ${(x.unpaid || linkedBook?.unpaid) && itemCost > 0 ? '<span class="tag todo">현지 지불</span>' : ''}
                 ${linkedBook ? `<span class="tag ${linkedBook.status || 'todo'}">${linkedBook.status === 'done' ? '예약완료' : linkedBook.status === 'doing' ? '예약중' : '예약필요'}</span>` : ''}
                 ${itemCost > 0 ? `<span class="tag">${won(itemCost)}</span>` : ''}
               </b>
@@ -2930,6 +2975,11 @@ function money(t) {
   const by = cats.map(c => [c, ex.filter(e => e.cat === c).reduce((s, e) => s + krw(t, e), 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
   const top = by[0]?.[1] || 1;
   const fx = t.cur && t.cur !== 'KRW';
+  const unpaid = ex.filter(e => e.unpaid);
+  const owe = {};
+  unpaid.forEach(e => { const c = (e.cur || 'KRW').toUpperCase(); owe[c] = (owe[c] || 0) + (+e.amount || 0); });
+  const optIts = active(t.items).filter(x => x.opt && +x.amount > 0);
+  const optSum = optIts.reduce((s, x) => s + krw(t, x), 0);
 
   const filtered = S.catFilter ? ex.filter(e => e.cat === S.catFilter) : ex;
   const list = [...filtered].sort((a, b) => String(a.day || '0').localeCompare(String(b.day || '0')));
@@ -2945,7 +2995,7 @@ function money(t) {
     const isFx = e.cur && e.cur !== 'KRW';
     return `<button class="ex-row" data-cost="${esc(e.id)}">
       <span>
-        <b>${esc(e.title)} ${srcBadge(e)}</b>
+        <b>${esc(e.title)} ${srcBadge(e)}${e.unpaid ? '<span class="tag todo">미지불</span>' : ''}</b>
         <small>${esc(catLabel(e.cat))} · ${e.day ? kd(e.day) : '출발 전'}${e.memo ? ` · ${esc(e.memo)}` : ''}</small>
       </span>
       <span class="money">${isFx ? `${(+e.amount).toLocaleString()} ${esc(e.cur)}<small>${won(krw(t, e))}</small>` : won(+e.amount)}</span>
@@ -2967,6 +3017,7 @@ function money(t) {
       ${fx ? `<span>기준 환율 <strong>1 ${esc(t.cur)} = ${esc(t.rate)}원</strong></span>` : ''}
     </div>` : (fx ? `<p class="sub">기준 환율: 1 ${esc(t.cur)} = ${esc(t.rate)}원</p>` : '')}
 
+    ${optSum ? `<p class="sub" style="margin-top:8px">선택 일정 ${optIts.length}개 확정 시 +${won(optSum)}</p>` : ''}
     ${by.length ? `<div class="cats" style="margin-top:16px">
       ${by.map(([c, v]) => `<button class="cat${S.catFilter === c ? ' on' : ''}" data-filtercat="${esc(c)}">
         <span>${esc(catLabel(c))}</span>
@@ -2976,6 +3027,16 @@ function money(t) {
     </div>
     ${S.catFilter ? `<p class="note">현재 <b>${esc(S.catFilter)}</b>만 표시 중 · <button class="text-btn" style="min-height:auto;padding:0;font-size:12.5px" data-filtercat="">필터 해제</button></p>` : '<p class="note">카테고리를 누르면 해당 지출만 필터링됩니다.</p>'}` : ''}
   </section>
+
+  ${unpaid.length ? `<section class="panel">
+    <div class="sec-head"><h2>현지에서 낼 돈</h2><span class="sub">${won(unpaid.reduce((s, e) => s + krw(t, e), 0))}</span></div>
+    <div class="owe">${Object.entries(owe).map(([c, a]) => `<span class="money">${c === 'KRW' ? won(a) : `${a.toLocaleString()} ${esc(c)}`}</span>`).join('')}</div>
+    ${unpaid.map(e => `<div class="owe-row">
+      <button class="ex-row" data-cost="${esc(e.id)}"><span><b>${esc(e.title)}</b><small>${e.day ? kd(e.day) : '출발 전'}</small></span>
+      <span class="money">${e.cur && e.cur !== 'KRW' ? `${(+e.amount).toLocaleString()} ${esc(e.cur)}` : won(+e.amount)}</span></button>
+      <button class="mini-btn" data-paid="${esc(e.id)}">냄</button>
+    </div>`).join('')}
+  </section>` : ''}
 
   <section class="panel">
     <div class="sec-head">
@@ -3018,7 +3079,7 @@ function book(t) {
         return `<div style="border-bottom:1px solid var(--line);padding:8px 0">
           <button class="ex-row" style="border:0;padding:4px 0" data-book="${esc(b.id)}">
             <span>
-              <b>${esc(b.title)} ${bCost ? `<span class="tag">${bCost}</span>` : ''}</b>
+              <b>${esc(b.title)} ${bCost ? `<span class="tag">${bCost}</span>` : ''}${b.incl ? '<span class="tag">투어 포함</span>' : ''}${b.unpaid && bCost ? '<span class="tag todo">현지 지불</span>' : ''}</b>
               <small>${esc(b.kind)}${b.day ? ` · ${kd(b.day)}${b.endDay && b.endDay > b.day ? ` ~ ${kd(b.endDay)}` : ''}` : ''}${b.confirmNo ? ` · 예약번호 ${esc(b.confirmNo)}` : ''}${b.memo ? ` · ${esc(b.memo)}` : ''}</small>
             </span>
             <span class="tag ${k}">${l.replace('예약 ', '')}</span>
@@ -3370,6 +3431,7 @@ function openItem(t, day, it) {
   openDlg(`<h3>${it ? '일정 수정' : '일정 추가'}</h3>
     <label>장소 · 할 일<input id="i-title" required maxlength="80" value="${esc(it?.title || '')}" placeholder="예: 카파도키아 벌룬 투어"></label>
     ${timeFields(t, 'i', it, { leftHtml: `<label>날짜<select id="i-day">${dayOpts(t, it?.day || day)}</select></label>` })}
+    <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="i-opt" type="checkbox" ${it?.opt ? 'checked' : ''} style="width:18px;height:18px">선택 일정 (아직 할지 미정)</label>
     <label>메모 (선택)<textarea id="i-memo" rows="2" maxlength="500" placeholder="팁, 메뉴, 운영시간…">${esc(it?.memo || '')}</textarea></label>
     <details class="more-fields" ${hasMore ? 'open' : ''}>
       <summary>비용 · 주소/지도 · 링크 · 첨부파일</summary>
@@ -3379,6 +3441,7 @@ function openItem(t, day, it) {
           <label>통화<select id="i-cur">${curOptionsHtml(t, it?.cur)}</select></label>
           <label>분류${sel('i-cat', cats, it?.cat || '관광')}</label>
         </div>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="i-unpaid" type="checkbox" ${it?.unpaid ? 'checked' : ''} style="width:18px;height:18px">현지에서 낼 돈 (아직 안 냄)</label>
         <label>주소 · 지도 검색어<input id="i-addr" maxlength="120" value="${esc(it?.addr || '')}" placeholder="현지 주소 또는 장소명"></label>
         <label>참고 링크<input id="i-url" type="url" value="${esc(it?.url || '')}" placeholder="https://"></label>
         <label>사진 · 바우처 첨부<input id="i-files" type="file" multiple accept="image/*,application/pdf,.pdf"></label>
@@ -3402,6 +3465,8 @@ function openItem(t, day, it) {
       rate: rateFor(t, curCode),
       cat: $('#i-cat').value,
       memo: v('i-memo'),
+      opt: $('#i-opt').checked,
+      unpaid: $('#i-unpaid').checked,
       placeId: it?.placeId || ''
     });
     syncLinkedCost(t, 'item', saved);
@@ -3415,6 +3480,34 @@ function openItem(t, day, it) {
     touch(t);
   },
   dropSub(t, 'items', it, deletedItem => syncLinkedCost(t, 'item', deletedItem)));
+}
+
+function openPaste(t) {
+  const range = days(t.start, t.end);
+  openDlg(`<h3>일정 붙여넣기</h3>
+    <label>붙여넣은 1일차를 넣을 날<select id="ps-day">${dayOpts(t, range[0])}</select></label>
+    <label>일정<textarea id="ps-text" rows="10" placeholder="1일차&#10;16:00 시르케지역 집합&#10;16:30~23:00 마니사로 이동 | 차량에서 케밥&#10;2일차&#10;08:00 호텔 출발&#10;[선택] 05:00~07:00 벌룬 투어"></textarea></label>
+    <p class="sub" id="ps-prev"></p>`,
+  () => {
+    const rows = parsePlan(v('ps-text'));
+    if (!rows.length) return '넣을 일정이 없어요.';
+    const base = $('#ps-day').value || range[0];
+    const os = overseas(t);
+    rows.forEach((r, k) => upsertSub(t, 'items', null, {
+      title: r.title, day: shiftDate(base, r.n - 1), time: r.time, endTime: r.endTime,
+      tz: os ? 'local' : '', endTz: os && r.endTime ? 'local' : '',
+      memo: r.memo, opt: r.opt, amount: 0, cur: t.cur || 'KRW', cat: '관광', order: k
+    }));
+    touch(t);
+  });
+  const prev = () => {
+    const rows = parsePlan($('#ps-text').value), base = $('#ps-day').value || range[0];
+    const by = {};
+    rows.forEach(r => { const d = shiftDate(base, r.n - 1); by[d] = (by[d] || 0) + 1; });
+    $('#ps-prev').textContent = Object.entries(by).map(([d, c]) => `${md(d)} ${c}개`).join(' · ') + (rows.some(r => r.opt) ? ` · 선택 ${rows.filter(r => r.opt).length}개` : '');
+  };
+  $('#ps-text').addEventListener('input', prev);
+  $('#ps-day').addEventListener('change', prev);
 }
 
 /* 2.5 Regional Candidate Place Modals & Day-Region Planner */
@@ -3935,6 +4028,8 @@ function openBook(t, b) {
         <label>통화<select id="b-cur">${curOptionsHtml(t, b?.cur || 'KRW')}</select></label>
         <label>지출 분류${sel('b-cat', catsOf(t), b?.cat || BOOK_TO_CAT[initKind] || '숙소')}</label>
       </div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="b-incl" type="checkbox" ${b?.incl ? 'checked' : ''} style="width:18px;height:18px">투어·패키지에 포함 (따로 안 냄)</label>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="b-unpaid" type="checkbox" ${b?.unpaid ? 'checked' : ''} style="width:18px;height:18px">현지에서 낼 돈 (아직 안 냄)</label>
       <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="b-autoplan" type="checkbox" ${b?.autoPlan !== false ? 'checked' : ''} style="width:18px;height:18px">날짜가 있으면 일정표에도 자동 표시</label>
     </div>
     <details class="more-fields" ${hasMore ? 'open' : ''}>
@@ -3968,7 +4063,9 @@ function openBook(t, b) {
       endDay: $('#b-end').value,
       ...readTimes('b'),
       confirmNo: v('b-cno'),
-      amount: num('b-amt') || 0,
+      amount: $('#b-incl').checked ? 0 : (num('b-amt') || 0),
+      incl: $('#b-incl').checked,
+      unpaid: !$('#b-incl').checked && $('#b-unpaid').checked,
       cur: curCode,
       rate: rateFor(t, curCode),
       cat: $('#b-cat').value,
@@ -3987,6 +4084,9 @@ function openBook(t, b) {
     syncBookToPlan(t, deletedBook);
   }));
 
+  const inclEl = $('#b-incl'), amtEl = $('#b-amt');
+  const syncIncl = () => { amtEl.disabled = inclEl.checked; if (inclEl.checked) { amtEl.value = ''; $('#b-unpaid').checked = false; } };
+  inclEl.addEventListener('change', syncIncl); syncIncl();
   const kindSel = $('#b-kind'), catSel = $('#b-cat'), tMore = $('#b-tmore');
   let catTouched = false;
   catSel?.addEventListener('change', () => { catTouched = true; });
@@ -4015,6 +4115,7 @@ function openCost(t, e) {
       <label>카테고리${sel('c-cat', cats, e?.cat || '음식')}</label>
       <label>날짜<select id="c-day">${dayOpts(t, e ? e.day : (today >= t.start && today <= t.end ? today : ''), '출발 전 / 공통')}</select></label>
     </div>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:500"><input id="c-unpaid" type="checkbox" ${e?.unpaid ? 'checked' : ''} style="width:18px;height:18px">현지에서 낼 돈 (아직 안 냄)</label>
     <label>메모 (선택)<input id="c-memo" maxlength="120" value="${esc(e?.memo || '')}" placeholder="결제 수단, 인원 등"></label>`,
   () => {
     const title = v('c-title'), amount = num('c-amt');
@@ -4029,7 +4130,8 @@ function openCost(t, e) {
       title, amount, cur: curCode, rate,
       cat: $('#c-cat').value,
       day: $('#c-day').value,
-      memo: v('c-memo')
+      memo: v('c-memo'),
+      unpaid: $('#c-unpaid').checked
     });
     syncReverseFromCost(t, saved);
     touch(t);
@@ -4566,6 +4668,7 @@ $('#app').addEventListener('click', e => {
   else if (d.act === 'budget') openBudget(t);
   else if (d.act === 'info') openInfo(t);
   else if (d.act === 'cost') openCost(t);
+  else if (d.act === 'paste') openPaste(t);
   else if (d.act === 'book') openBook(t);
   else if (d.act === 'shop') openShop(t);
   else if (d.act === 'log') openLog(t);
@@ -4628,6 +4731,8 @@ $('#app').addEventListener('click', e => {
   }
   else if (d.book) openBook(t, findSub(t, 'books', d.book));
   else if (d.cost) openCost(t, findSub(t, 'costs', d.cost));
+  else if (d.paid) { const c = findSub(t, 'costs', d.paid); if (c) { c.unpaid = false; c.updated = Date.now(); syncReverseFromCost(t, c); touch(t); } }
+  else if (d.optok) { const x = findSub(t, 'items', d.optok); if (x) { x.opt = false; x.updated = Date.now(); syncLinkedCost(t, 'item', x); touch(t); } }
   else if (d.shop) openShop(t, findSub(t, 'shop', d.shop));
   else if (d.log) openLog(t, findSub(t, 'logs', d.log));
   else if (d.file) openFile(t, findSub(t, 'files', d.file));
@@ -4669,6 +4774,8 @@ $('#app').addEventListener('click', e => {
 $('#app').addEventListener('change', e => {
   const t = cur(), el = e.target, d = el.dataset;
   if (el.id === 'qp-kind') { S.quickKind = el.value; }
+  else if (d.tododate) { const td = findSub(t, 'todos', d.tododate); if (td) { td.due = el.value; td.updated = Date.now(); touch(t); } }
+  else if (el.id === 'tododue') { const l = $('#tododue-l'); l.classList.toggle('empty', !el.value); l.querySelector('span').textContent = el.value ? md(el.value) : '기한'; }
   else if (d.chk) { const c = findSub(t, 'checks', d.chk); if (c) { c.done = el.checked; c.updated = Date.now(); touch(t); } }
   else if (d.todo) { const td = findSub(t, 'todos', d.todo); if (td) { td.done = el.checked; td.updated = Date.now(); touch(t); } }
   else if (d.shopchk) {
@@ -4741,7 +4848,7 @@ $('#app').addEventListener('submit', e => {
   }
   else if (e.target.id === 'todof' && t) {
     const x = v('todoin'); if (!x) return;
-    upsertSub(t, 'todos', null, { text: x, done: false });
+    upsertSub(t, 'todos', null, { text: x, done: false, due: $('#tododue').value });
     touch(t);
     $('#todoin').focus();
   }
